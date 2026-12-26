@@ -4,6 +4,30 @@ All notable changes to `syzygy-example-ios` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.5.0] - 2026-12-26
+
+The app is now the Syzygy Base 3.5.0 app plus a Features screen.
+
+### Added
+- Real sign-in through Services: login, refresh and logout endpoints, Keychain storage, session restore
+- Settings screen, crash-reporting hook, dev and prod configuration, app icons
+- Features screen: networking with error and retry, one token refresh for concurrent requests, Core events and state, streaming with cancel, and system, light, dark and custom themes
+- Unit tests for authentication, the DI container and the demo logic
+
+### Changed
+- **Breaking:** Syzygy libraries at exactly 3.5.0
+- **Breaking:** iOS 17.0 is the minimum (was 26.5)
+- **Breaking:** the demo account is now `demo@syzygy.dev` / `demo1234`
+- **Breaking:** the demo login is in debug builds only; a release build with no server set refuses to sign in
+- **Breaking:** the demo session is now kept in the Keychain and restored at launch (was in memory only)
+- **Breaking:** `AppDependencies.container` is replaced by the async `makeContainer()`
+- **Breaking:** no default server; set `apiBaseURL` in `AppConfig`
+
+### Removed
+- **Breaking:** `useDemoLogin`, `DemoAuthRepository`, `OfflineLLMProvider`, the mock auth types, app colour and font tokens, extensions and setup stubs
+- UI test target
+- Personal signing team ID
+
 ## [3.0.0] - 2026-10-18
 
 ### Added

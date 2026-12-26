@@ -22,19 +22,11 @@
 			remoteGlobalIDString = 63EA4BB43017A7CC00C731AB;
 			remoteInfo = SyzygyExample;
 		};
-		63EA4BCD3017A7CF00C731AB /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 63EA4BAD3017A7CC00C731AB /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 63EA4BB43017A7CC00C731AB;
-			remoteInfo = SyzygyExample;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		63EA4BB53017A7CC00C731AB /* SyzygyExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SyzygyExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		63EA4BC23017A7CF00C731AB /* SyzygyExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyzygyExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		63EA4BCC3017A7CF00C731AB /* SyzygyExampleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyzygyExampleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -46,11 +38,6 @@
 		63EA4BC53017A7CF00C731AB /* SyzygyExampleTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SyzygyExampleTests;
-			sourceTree = "<group>";
-		};
-		63EA4BCF3017A7CF00C731AB /* SyzygyExampleUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = SyzygyExampleUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,13 +62,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		63EA4BC93017A7CF00C731AB /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -90,7 +70,6 @@
 			children = (
 				63EA4BB73017A7CC00C731AB /* SyzygyExample */,
 				63EA4BC53017A7CF00C731AB /* SyzygyExampleTests */,
-				63EA4BCF3017A7CF00C731AB /* SyzygyExampleUITests */,
 				63EA4BB63017A7CC00C731AB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,7 +79,6 @@
 			children = (
 				63EA4BB53017A7CC00C731AB /* SyzygyExample.app */,
 				63EA4BC23017A7CF00C731AB /* SyzygyExampleTests.xctest */,
-				63EA4BCC3017A7CF00C731AB /* SyzygyExampleUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -158,29 +136,6 @@
 			productReference = 63EA4BC23017A7CF00C731AB /* SyzygyExampleTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		63EA4BCB3017A7CF00C731AB /* SyzygyExampleUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 63EA4BDC3017A7CF00C731AB /* Build configuration list for PBXNativeTarget "SyzygyExampleUITests" */;
-			buildPhases = (
-				63EA4BC83017A7CF00C731AB /* Sources */,
-				63EA4BC93017A7CF00C731AB /* Frameworks */,
-				63EA4BCA3017A7CF00C731AB /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				63EA4BCE3017A7CF00C731AB /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				63EA4BCF3017A7CF00C731AB /* SyzygyExampleUITests */,
-			);
-			name = SyzygyExampleUITests;
-			packageProductDependencies = (
-			);
-			productName = SyzygyExampleUITests;
-			productReference = 63EA4BCC3017A7CF00C731AB /* SyzygyExampleUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -195,10 +150,6 @@
 						CreatedOnToolsVersion = 26.6;
 					};
 					63EA4BC13017A7CF00C731AB = {
-						CreatedOnToolsVersion = 26.6;
-						TestTargetID = 63EA4BB43017A7CC00C731AB;
-					};
-					63EA4BCB3017A7CF00C731AB = {
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = 63EA4BB43017A7CC00C731AB;
 					};
@@ -217,7 +168,7 @@
 				63EE172930759807004E5C73 /* XCRemoteSwiftPackageReference "syzygy-foundation-ios" */,
 				63EE172A3075981E004E5C73 /* XCRemoteSwiftPackageReference "syzygy-core-ios" */,
 				63EE172B3075983A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-services-ios" */,
-				63EE172C3075985A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ai-ios" */,
+				63EE172C3075985E004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ai-ios" */,
 				63EE172D3075986F004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ui-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -227,7 +178,6 @@
 			targets = (
 				63EA4BB43017A7CC00C731AB /* SyzygyExample */,
 				63EA4BC13017A7CF00C731AB /* SyzygyExampleTests */,
-				63EA4BCB3017A7CF00C731AB /* SyzygyExampleUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -241,13 +191,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		63EA4BC03017A7CF00C731AB /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		63EA4BCA3017A7CF00C731AB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -271,13 +214,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		63EA4BC83017A7CF00C731AB /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -285,11 +221,6 @@
 			isa = PBXTargetDependency;
 			target = 63EA4BB43017A7CC00C731AB /* SyzygyExample */;
 			targetProxy = 63EA4BC33017A7CF00C731AB /* PBXContainerItemProxy */;
-		};
-		63EA4BCE3017A7CF00C731AB /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 63EA4BB43017A7CC00C731AB /* SyzygyExample */;
-			targetProxy = 63EA4BCD3017A7CF00C731AB /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -329,7 +260,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -347,7 +278,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -394,7 +325,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -406,7 +337,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -424,20 +355,20 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Syzygy Example";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0.0;
+				MARKETING_VERSION = 3.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.syzygyhub.example;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -457,20 +388,20 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Syzygy Example";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0.0;
+				MARKETING_VERSION = 3.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.syzygyhub.example;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -489,10 +420,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				MARKETING_VERSION = 3.0.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 3.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.syzygyhub.example.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -511,10 +442,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				MARKETING_VERSION = 3.0.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 3.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.syzygyhub.example.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -524,46 +455,6 @@
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SyzygyExample.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SyzygyExample";
-			};
-			name = Release;
-		};
-		63EA4BDD3017A7CF00C731AB /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 3.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.syzygyhub.example.uitests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = SyzygyExample;
-			};
-			name = Debug;
-		};
-		63EA4BDE3017A7CF00C731AB /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3ZYYK62PF4;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 3.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.syzygyhub.example.uitests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = SyzygyExample;
 			};
 			name = Release;
 		};
@@ -597,15 +488,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		63EA4BDC3017A7CF00C731AB /* Build configuration list for PBXNativeTarget "SyzygyExampleUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				63EA4BDD3017A7CF00C731AB /* Debug */,
-				63EA4BDE3017A7CF00C731AB /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -614,7 +496,7 @@
 			repositoryURL = "https://github.com/Syzygy-Hub/syzygy-foundation-ios";
 			requirement = {
 				kind = exactVersion;
-				version = 3.0.0;
+				version = 3.5.0;
 			};
 		};
 		63EE172A3075981E004E5C73 /* XCRemoteSwiftPackageReference "syzygy-core-ios" */ = {
@@ -622,7 +504,7 @@
 			repositoryURL = "https://github.com/Syzygy-Hub/syzygy-core-ios";
 			requirement = {
 				kind = exactVersion;
-				version = 3.0.0;
+				version = 3.5.0;
 			};
 		};
 		63EE172B3075983A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-services-ios" */ = {
@@ -630,15 +512,7 @@
 			repositoryURL = "https://github.com/Syzygy-Hub/syzygy-services-ios";
 			requirement = {
 				kind = exactVersion;
-				version = 3.0.0;
-			};
-		};
-		63EE172C3075985A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ai-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Syzygy-Hub/syzygy-ai-ios";
-			requirement = {
-				kind = exactVersion;
-				version = 3.0.0;
+				version = 3.5.0;
 			};
 		};
 		63EE172D3075986F004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ui-ios" */ = {
@@ -646,7 +520,15 @@
 			repositoryURL = "https://github.com/Syzygy-Hub/syzygy-ui-ios";
 			requirement = {
 				kind = exactVersion;
-				version = 3.0.0;
+				version = 3.5.0;
+			};
+		};
+		63EE172C3075985E004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ai-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Syzygy-Hub/syzygy-ai-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 3.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -667,15 +549,15 @@
 			package = 63EE172B3075983A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-services-ios" */;
 			productName = SyzygyServices;
 		};
-		DD000002EE000002FF000002 /* SyzygyAI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 63EE172C3075985A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ai-ios" */;
-			productName = SyzygyAI;
-		};
 		EE000002FF000002AA000002 /* syzygy-ui-ios */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 63EE172D3075986F004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ui-ios" */;
 			productName = "syzygy-ui-ios";
+		};
+		DD000002EE000002FF000002 /* SyzygyAI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 63EE172C3075985E004E5C73 /* XCRemoteSwiftPackageReference "syzygy-ai-ios" */;
+			productName = SyzygyAI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
