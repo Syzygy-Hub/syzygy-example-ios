@@ -1,6 +1,3 @@
-# Caller workflow: CI for an iOS app (Xcode project). Copy to .github/workflows/ci.yml.
-# Input names are the planned vocabulary; they are documented in .github/workflows/README.md
-# of Syzygy-Hub/.github. Replace TODO values before use.
 name: CI
 
 on:
@@ -21,6 +18,7 @@ jobs:
       xcode_version: ''
       xcode_project: 'SyzygyExample.xcodeproj'
       scheme: 'SyzygyExample'
+      xcodebuild_extra_args: '-skipPackagePluginValidation'
       coverage: true
       upload_artifacts: true
       org_config_sha: 'main'
