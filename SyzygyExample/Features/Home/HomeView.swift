@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var showsCore = false
     @State private var showsServices = false
     @State private var showsUI = false
+    @State private var showsAI = false
 
     var body: some View {
         NavigationStack {
@@ -38,6 +39,9 @@ struct HomeView: View {
                     ListRow(title: "UI", systemImage: "paintbrush") {
                         showsUI = true
                     }
+                    ListRow(title: "AI", systemImage: "sparkles") {
+                        showsAI = true
+                    }
                     ListRow(title: "Settings", systemImage: "gearshape") {
                         showsSettings = true
                     }
@@ -60,6 +64,9 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showsUI) {
                 UIShowcaseView()
+            }
+            .navigationDestination(isPresented: $showsAI) {
+                AIShowcaseView()
             }
             .navigationDestination(isPresented: $showsFeatures) {
                 FeaturesView(demos: demos)
