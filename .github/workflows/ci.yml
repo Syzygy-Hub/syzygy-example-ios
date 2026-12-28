@@ -14,8 +14,8 @@ jobs:
     with:
       project_type: xcode
       working_directory: '.'
-      runner: macos-latest
-      xcode_version: ''
+      runner: macos-26
+      xcode_version: '26.6'
       xcode_project: 'SyzygyExample.xcodeproj'
       scheme: 'SyzygyExample'
       xcodebuild_extra_args: '-skipPackagePluginValidation'
