@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import syzygy_ui_ios
 
@@ -13,10 +14,23 @@ struct SyzygyExampleApp: App {
                 lightTheme: themeSettings.choice.lightTheme,
                 darkTheme: themeSettings.choice.darkTheme
             ) { _ in
-                RootView()
+                root
                     .environment(themeSettings)
                     .preferredColorScheme(themeSettings.choice.colorScheme)
             }
         }
+    }
+
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+        // `-showcase-foundation` opens the showcase page without signing in.
+        if ProcessInfo.processInfo.arguments.contains("-showcase-foundation") {
+            NavigationStack { FoundationShowcaseView() }
+        } else {
+            RootView()
+        }
+        #else
+        RootView()
+        #endif
     }
 }
