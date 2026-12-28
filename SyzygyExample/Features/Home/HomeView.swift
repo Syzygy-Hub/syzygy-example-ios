@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var showsSettings = false
     @State private var showsFeatures = false
     @State private var showsFoundation = false
+    @State private var showsCore = false
 
     var body: some View {
         NavigationStack {
@@ -26,6 +27,9 @@ struct HomeView: View {
                     ListRow(title: "Foundation", systemImage: "cube") {
                         showsFoundation = true
                     }
+                    ListRow(title: "Core", systemImage: "cpu") {
+                        showsCore = true
+                    }
                     ListRow(title: "Settings", systemImage: "gearshape") {
                         showsSettings = true
                     }
@@ -39,6 +43,9 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showsFoundation) {
                 FoundationShowcaseView()
+            }
+            .navigationDestination(isPresented: $showsCore) {
+                CoreShowcaseView()
             }
             .navigationDestination(isPresented: $showsFeatures) {
                 FeaturesView(demos: demos)
