@@ -8,6 +8,7 @@ struct HomeView: View {
     let demos: FeatureDemos
     @State private var showsSettings = false
     @State private var showsFeatures = false
+    @State private var showsFoundation = false
 
     var body: some View {
         NavigationStack {
@@ -22,6 +23,9 @@ struct HomeView: View {
                     ListRow(title: "Features", systemImage: "square.grid.2x2") {
                         showsFeatures = true
                     }
+                    ListRow(title: "Foundation", systemImage: "cube") {
+                        showsFoundation = true
+                    }
                     ListRow(title: "Settings", systemImage: "gearshape") {
                         showsSettings = true
                     }
@@ -32,6 +36,9 @@ struct HomeView: View {
             .navigationTitle("Home")
             .navigationDestination(isPresented: $showsSettings) {
                 SettingsView(session: session)
+            }
+            .navigationDestination(isPresented: $showsFoundation) {
+                FoundationShowcaseView()
             }
             .navigationDestination(isPresented: $showsFeatures) {
                 FeaturesView(demos: demos)

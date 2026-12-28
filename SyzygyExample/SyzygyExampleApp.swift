@@ -22,15 +22,6 @@ struct SyzygyExampleApp: App {
     }
 
     @ViewBuilder private var root: some View {
-        #if DEBUG
-        // `-showcase-foundation` opens the showcase page without signing in.
-        if ProcessInfo.processInfo.arguments.contains("-showcase-foundation") {
-            NavigationStack { FoundationShowcaseView() }
-        } else {
-            RootView()
-        }
-        #else
         RootView()
-        #endif
     }
 }

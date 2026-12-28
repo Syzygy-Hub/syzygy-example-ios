@@ -15,7 +15,6 @@ struct FeaturesView: View {
                 CounterCard(demo: demos.counter)
                 StreamingCard(demo: demos.streaming)
                 ThemeCard()
-                NavigationLink("Foundation showcase") { FoundationShowcaseView() }
             }
             .padding(theme.spacing.md)
         }
