@@ -1,99 +1,102 @@
 import SwiftUI
 import SyzygyFoundation
+import syzygy_ui_ios
 
-/// The features added in 3.5.7.
-struct StateEntries: View {
-    var body: some View {
-        LoadStateEntry()
-        AppendPageEntry()
-        RetryableEntry()
-        DateFormattingEntry()
-    }
-}
+struct LoadStateEntry: ShowcaseItem {
+    static let title = "Load state"
+    static let detail = "LoadState: the state of a screen. It keeps the last value during a refresh."
 
-private func describe<T>(_ state: LoadState<T>) -> String {
-    let value = state.value.map { "\($0)" } ?? "none"
-    switch state {
-    case .loading: return "loading, value: \(value)"
-    case .loaded: return "loaded, value: \(value)"
-    case .empty: return "empty"
-    case .failed: return "failed (\(state.error?.code.rawValue ?? "")), value: \(value)"
-    }
-}
-
-private struct LoadStateEntry: View {
     @State private var state = LoadState<Int>()
 
-    var body: some View {
-        ShowcaseEntry(title: "LoadState", detail: "Screen state that keeps the last value during a refresh.") {
-            Button("Start loading") { state = state.startLoading() }
-            Button("Succeed") { state = state.succeed((state.value ?? 0) + 1) }
-            Button("Succeed with nothing") { state = state.succeed(0, isEmpty: true) }
-            Button("Fail") { state = state.fail(SyzygyFoundationError.timeout) }
-            Text(describe(state))
-            Text("map: \(describe(state.map { "item \($0)" }))")
-            Text("isLoading: \(String(state.isLoading))")
+    var content: some View {
+        SecondaryButton("Succeed") { state = state.succeed((state.value ?? 0) + 1) }
+        SecondaryButton("Start loading") { state = state.startLoading() }
+        SecondaryButton("Fail") { state = state.fail(SyzygyFoundationError.timeout) }
+        SecondaryButton("Succeed with nothing") { state = state.succeed(0, isEmpty: true) }
+        ResultText("\(describe(state))\nMapped: \(describe(state.map { "item \($0)" }))")
+    }
+
+    private func describe<T>(_ state: LoadState<T>) -> String {
+        let value = state.value.map { "\($0)" } ?? "none"
+        switch state {
+        case .loading: return "loading, value: \(value)"
+        case .loaded: return "loaded, value: \(value)"
+        case .empty: return "empty"
+        case .failed: return "failed (\(state.error?.code.rawValue ?? "")), value: \(value)"
         }
     }
 }
 
-private struct AppendPageEntry: View {
+struct PagingEntry: ShowcaseItem {
+    static let title = "Paging"
+    static let detail = "Page, PaginationRequest and appendPage: joins the next page on and ignores a repeated one."
+
     @State private var state = LoadState<Page<Int>>()
 
-    var body: some View {
-        ShowcaseEntry(title: "appendPage", detail: "Joins the next page on and ignores repeated pages.") {
-            Button("Load next page") { load((state.value?.pageNumber ?? 0) + 1) }
-                .disabled(state.value.map { !$0.hasNextPage } ?? false)
-            Button("Deliver the same page again") { load(state.value?.pageNumber ?? 1) }
-            Button("Reload from page 1") { load(1) }
-            Text(state.value.map { page in
-                "Page \(page.pageNumber) of \(page.totalPages): "
-                    + page.items.map(String.init).joined(separator: ", ")
-            } ?? "No page yet")
+    var content: some View {
+        SecondaryButton("Load the next page") {
+            load(PaginationRequest(pageNumber: (state.value?.pageNumber ?? 0) + 1, pageSize: 2))
         }
+        .disabled(state.value.map { !$0.hasNextPage } ?? false)
+        SecondaryButton("Deliver the same page again") {
+            load(PaginationRequest(pageNumber: state.value?.pageNumber ?? 1, pageSize: 2))
+        }
+        SecondaryButton("Reload from page 1") { load(PaginationRequest(pageSize: 2)) }
+        ResultText(state.value.map { page in
+            "Page \(page.pageNumber) of \(page.totalPages): " + page.items.map(String.init).joined(separator: ", ")
+        } ?? "No page yet")
     }
 
-    private func load(_ number: Int) {
-        let items = [number * 2 - 1, number * 2]
-        state = appendPage(current: state, next: Page(items: items, totalCount: 6, pageNumber: number, pageSize: 2))
-    }
-}
-
-private struct RetryableEntry: View {
-    @State private var code = SyzygyErrorCode.timeout
-
-    private let codes: [SyzygyErrorCode] = [
-        .timeout, .serverError, .networkUnavailable, .notFound, .unauthenticated, .cancelled, .unknown
-    ]
-
-    var body: some View {
-        ShowcaseEntry(title: "isRetryable", detail: "Whether trying again may succeed, from the error code.") {
-            Picker("Error code", selection: $code) {
-                ForEach(codes, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            Text(code.isRetryable ? "Retryable" : "Not retryable")
-        }
+    private func load(_ request: PaginationRequest) {
+        let last = request.pageNumber * request.pageSize
+        state = appendPage(current: state, next: Page(
+            items: Array((last - request.pageSize + 1)...last),
+            totalCount: 6, pageNumber: request.pageNumber, pageSize: request.pageSize
+        ))
     }
 }
 
-private struct DateFormattingEntry: View {
-    @State private var minutesAgo = 90
+struct DateFormattingEntry: ShowcaseItem {
+    static let title = "Date formatting"
+    static let detail = "DateFormatting and SyzygyDateStyle: a contract for display dates. "
+        + "This one uses the platform's formatters."
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "DateFormatting / SyzygyDateStyle",
-            detail: "A contract for display dates; this one uses the platform formatters."
-        ) {
-            Stepper("\(minutesAgo) minutes ago", value: $minutesAgo, in: 0...100_000, step: 30)
-            ForEach(SyzygyDateStyle.allCases, id: \.self) { style in
-                LabeledContent(String(describing: style), value: text(style))
-            }
-        }
+    @State private var hoursAgo = 2
+
+    var content: some View {
+        SecondaryButton("One hour earlier") { hoursAgo += 1 }
+        SecondaryButton("One week earlier") { hoursAgo += 7 * 24 }
+        ResultText(SyzygyDateStyle.allCases.map { "\($0): \(text($0))" }.joined(separator: "\n"))
     }
 
     private func text(_ style: SyzygyDateStyle) -> String {
+        let formatter: any DateFormatting = ShowcaseDateFormatter()
         let now = SyzygyTimestamp.now()
-        let then = SyzygyTimestamp(millisecondsSinceEpoch: now.millisecondsSinceEpoch - Int64(minutesAgo) * 60_000)
-        return ShowcaseDateFormatter().format(timestamp: then, style: style, now: now)
+        let then = SyzygyTimestamp(millisecondsSinceEpoch: now.millisecondsSinceEpoch - Int64(hoursAgo) * 3_600_000)
+        return formatter.format(timestamp: then, style: style, now: now)
+    }
+}
+
+nonisolated private struct MinimumLengthRule: ValidationRule {
+    let length: Int
+
+    func validate(_ value: String) -> ValidationResult {
+        value.count >= length ? .valid : .invalid(messages: ["Use at least \(length) characters."])
+    }
+}
+
+struct ValidationContractEntry: ShowcaseItem {
+    static let title = "Validation contract"
+    static let detail = "ValidationRule and ValidationResult: a typed rule and its outcome."
+
+    @State private var text = "abc"
+
+    var content: some View {
+        TextInput(label: "Password", text: $text)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+        SecondaryButton("Add a letter") { text += "x" }
+        let result = MinimumLengthRule(length: 6).validate(text)
+        ResultText("\(text.count) characters. " + (result.isValid ? "Valid" : result.messages.joined(separator: " ")))
     }
 }

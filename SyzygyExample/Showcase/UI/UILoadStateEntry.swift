@@ -9,7 +9,7 @@ final class LoadStateShowcase {
         case loaded = "Loaded"
         case empty = "Empty"
         case failed = "Failed"
-        case stale = "Failed refresh"
+        case stale = "Stale"
     }
 
     var choice = Choice.loading
@@ -31,23 +31,18 @@ final class LoadStateShowcase {
     }
 }
 
-struct UILoadStateEntry: View {
+struct UILoadStateEntry: ShowcaseItem {
+    static let title = "Screen state"
+    static let detail = "LoadStateView: one view for a Foundation LoadState. A failed refresh keeps the last value."
+
     @State private var demo = LoadStateShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Screen state: LoadStateView",
-            detail: "One view for a Foundation LoadState. A failed refresh keeps the last value."
-        ) {
-            Picker("State", selection: $demo.choice) {
-                ForEach(LoadStateShowcase.Choice.allCases, id: \.self) { Text($0.rawValue) }
-            }
-            LoadStateView(demo.state, retry: demo.retry) { value in
-                Text(value)
-            }
-            .buttonStyle(.borderless)
-            .frame(maxWidth: .infinity)
-            Text("Retries: \(demo.retries)")
+    var content: some View {
+        SegmentedControl(options: LoadStateShowcase.Choice.allCases, selection: $demo.choice) { $0.rawValue }
+        LoadStateView(demo.state, retry: demo.retry) { value in
+            ResultText(value)
         }
+        .frame(maxWidth: .infinity)
+        ResultText("Shown: \(demo.choice.rawValue). Retries: \(demo.retries)")
     }
 }

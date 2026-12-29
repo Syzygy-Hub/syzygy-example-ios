@@ -57,13 +57,22 @@ final class AISettingsForm {
         }
         guard modelError == nil, addressError == nil else { return }
 
+        // The key goes first: when it cannot be saved, nothing else is.
         let newKey = trimmed(key)
+        if !newKey.isEmpty {
+            do {
+                try await configuration.saveKey(newKey, for: provider)
+                key = ""
+            } catch {
+                notice = .failed("The key could not be saved, so nothing was saved.")
+                return
+            }
+        }
         do {
-            try await configuration.save(settings, key: newKey.isEmpty ? nil : newKey)
-            key = ""
+            try await configuration.save(settings)
             notice = .saved
         } catch {
-            notice = .failed("The key could not be saved, so nothing was saved.")
+            notice = .failed("The settings could not be saved. Please try again.")
         }
     }
 

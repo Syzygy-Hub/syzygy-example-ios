@@ -1,6 +1,7 @@
 import SwiftUI
 import SyzygyFoundation
 import SyzygyServices
+import syzygy_ui_ios
 
 @Observable
 final class WebSocketShowcase {
@@ -46,21 +47,19 @@ final class WebSocketShowcase {
     }
 }
 
-struct ServicesWebSocketEntry: View {
+struct ServicesWebSocketEntry: ShowcaseItem {
+    static let title = "WebSocket"
+    static let detail = "URLSessionWebSocketProvider, connected to an echo server inside the app."
+
     @State private var demo = WebSocketShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "WebSocket: URLSessionWebSocketProvider",
-            detail: "Connects to an echo server inside the app, on the loopback interface."
-        ) {
-            Button(demo.isConnected ? "Disconnect" : "Connect") {
-                Task {
-                    if demo.isConnected { await demo.disconnect() } else { await demo.connect() }
-                }
+    var content: some View {
+        SecondaryButton(demo.isConnected ? "Disconnect" : "Connect") {
+            Task {
+                if demo.isConnected { await demo.disconnect() } else { await demo.connect() }
             }
-            Button("Send hello") { Task { await demo.send("hello") } }
-            Text(demo.text)
         }
+        SecondaryButton("Send hello") { Task { await demo.send("hello") } }
+        ResultText(demo.text)
     }
 }

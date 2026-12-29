@@ -42,35 +42,3 @@ nonisolated final class ShowcaseConfigClient: NetworkClientProtocol, @unchecked 
 
     func dispose() {}
 }
-
-/// The app's own `CrashReporter`: keeps everything in memory and sends nothing.
-nonisolated final class ShowcaseCrashReporter: CrashReporter, @unchecked Sendable {
-    let store = ShowcaseLineStore()
-    private let timeProvider: any TimeProvider
-
-    init(timeProvider: any TimeProvider) {
-        self.timeProvider = timeProvider
-    }
-
-    func recordError(_ error: any Error, metadata: [String: String]) {
-        store.add("error: \((error as? any SyzygyError)?.message ?? error.localizedDescription)")
-    }
-
-    func reportCrash(message: String, metadata: [String: String]) { store.add("crash: \(message)") }
-
-    func setUserContext(userId: String, email: String?) { store.add("user: \(userId)") }
-
-    func setMetadata(key: String, value: String) { store.add("metadata: \(key)=\(value)") }
-
-    func leaveBreadcrumb(message: String, metadata: [String: String]?) {
-        let milliseconds = timeProvider.now().millisecondsSinceEpoch
-        let crumb = Breadcrumb(
-            message: message,
-            metadata: metadata ?? [:],
-            timestamp: Date(timeIntervalSince1970: Double(milliseconds) / 1000)
-        )
-        store.add("breadcrumb at \(Int(crumb.timestamp.timeIntervalSince1970)) s: \(crumb.message)")
-    }
-
-    func clearBreadcrumbs() { store.add("breadcrumbs cleared") }
-}

@@ -26,22 +26,21 @@ final class FormShowcase {
     }
 }
 
-struct UIFormsEntry: View {
+struct UIFormsEntry: ShowcaseItem {
+    static let title = "Forms"
+    static let detail = "FormField and FormValidation: the first message shows once you type or submit. "
+        + "Submit lists every message."
+
     @State private var demo = FormShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Forms: FormField with rules, FormValidation",
-            detail: "The first message shows once you type, or when you submit. Submit lists every message."
-        ) {
-            FormField(label: "Email", value: demo.email, rules: demo.rules, showErrors: demo.showErrors) {
-                TextField("you@example.com", text: $demo.email)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .textFieldStyle(.roundedBorder)
-            }
-            Button("Submit") { demo.submit() }
-            Text(demo.result)
+    var content: some View {
+        FormField(label: "Email", value: demo.email, rules: demo.rules, showErrors: demo.showErrors) {
+            TextField("you@example.com", text: $demo.email)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .textFieldStyle(.roundedBorder)
         }
+        PrimaryButton("Submit") { demo.submit() }
+        ResultText(demo.result)
     }
 }

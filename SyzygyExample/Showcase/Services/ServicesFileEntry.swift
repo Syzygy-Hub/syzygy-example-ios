@@ -1,11 +1,12 @@
 import SwiftUI
 import SyzygyServices
+import syzygy_ui_ios
 
 @Observable
 final class FileShowcase {
     private(set) var text = "No file yet"
 
-    private let files = FileManagerFileProvider()
+    private let files: any FileProvider = FileManagerFileProvider()
     private let url: URL
 
     init() {
@@ -36,18 +37,17 @@ final class FileShowcase {
     }
 }
 
-struct ServicesFileEntry: View {
+struct ServicesFileEntry: ShowcaseItem {
+    static let title = "Files"
+    static let detail = "FileProvider and FileManagerFileProvider: writes, reads and deletes a file in the "
+        + "temporary directory."
+
     @State private var demo = FileShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "FileManagement: FileManagerFileProvider",
-            detail: "Writes, reads and deletes a file in the temporary directory."
-        ) {
-            Button("Write file") { demo.write() }
-            Button("Read file") { demo.read() }
-            Button("Delete file") { demo.delete() }
-            Text(demo.text)
-        }
+    var content: some View {
+        SecondaryButton("Write file") { demo.write() }
+        SecondaryButton("Read file") { demo.read() }
+        SecondaryButton("Delete file") { demo.delete() }
+        ResultText(demo.text)
     }
 }

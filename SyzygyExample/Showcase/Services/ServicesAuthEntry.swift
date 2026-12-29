@@ -1,6 +1,7 @@
 import SwiftUI
 import SyzygyFoundation
 import SyzygyServices
+import syzygy_ui_ios
 
 /// Says yes without showing a prompt.
 nonisolated struct ShowcaseBiometrics: BiometricAuthenticator {
@@ -61,30 +62,49 @@ final class AuthShowcase {
         text = passed ? "Biometric check passed (fake)" : "Biometric check failed"
     }
 
+    /// Without a token there is nothing to refresh, which is an `AuthProviderError`.
+    func refreshSignedOut() async {
+        auth.signOut()
+        do {
+            try await auth.refresh()
+        } catch let error as AuthProviderError {
+            text = "\(error.code.rawValue): \(error.message)"
+        } catch {
+            text = "Refresh failed"
+        }
+    }
+
+    func readDeviceBiometrics() {
+        let device: any BiometricAuthenticator = LocalBiometricAuthenticator()
+        text = "Face ID or Touch ID is \(device.isAvailable() ? "ready" : "not set up") on this device"
+    }
+
     func signOut() {
         auth.signOut()
         text = "Signed out"
     }
 }
 
-struct ServicesAuthEntry: View {
+struct ServicesAuthEntry: ShowcaseItem {
+    static let title = "Authentication"
+    static let detail = "SyzygyAuthProvider, TokenRefreshConfig, AuthProviderError, BiometricAuthenticator and "
+        + "LocalBiometricAuthenticator, with a server inside the app and a fake clock."
+
+    @Environment(\.syzygyTheme) private var theme
     @State private var demo = AuthShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Auth: SyzygyAuthProvider / AuthenticatedNetworkClient",
-            detail: "Sign-in, token refresh and biometrics, with a demo server, a fake clock and fake biometrics."
-        ) {
-            Button("Sign in") { Task { await demo.signIn() } }
-            Button("Load profile") { Task { await demo.loadProfile() } }
-            Button("Move clock 2 hours") { demo.advanceTwoHours() }
-            Button("Biometric check") { Task { await demo.unlock() } }
-            Button("Sign out") { demo.signOut() }
-            Text(demo.text)
-            Text("A biometric check is only a yes/no answer inside the app. It does not protect the stored token, "
-                + "a modified app can bypass it, and the server must verify anything sensitive.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
+    var content: some View {
+        SecondaryButton("Sign in") { Task { await demo.signIn() } }
+        SecondaryButton("Load profile") { Task { await demo.loadProfile() } }
+        SecondaryButton("Move clock 2 hours") { demo.advanceTwoHours() }
+        SecondaryButton("Refresh while signed out") { Task { await demo.refreshSignedOut() } }
+        SecondaryButton("Read this device's biometrics") { demo.readDeviceBiometrics() }
+        SecondaryButton("Biometric check") { Task { await demo.unlock() } }
+        SecondaryButton("Sign out") { demo.signOut() }
+        ResultText(demo.text)
+        Text("A biometric check is only a yes/no answer inside the app. It does not protect the stored token, "
+            + "a modified app can bypass it, and the server must verify anything sensitive.")
+            .font(theme.typography.footnote)
+            .foregroundStyle(theme.colors.textSecondary)
     }
 }

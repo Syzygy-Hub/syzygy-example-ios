@@ -7,37 +7,33 @@
 
 # syzygy-example-ios
 
-The [Syzygy Base](https://github.com/Syzygy-Hub/syzygy-base-ios) skeleton grown into a full app: sign-in, a paged activity list, settings, Demo mode, and a showcase of every library.
+The [Syzygy Base](https://github.com/Syzygy-Hub/syzygy-base-ios) skeleton grown into a full SwiftUI app: sign-in, a paged list, an AI assistant, settings, and a showcase of every library feature.
 
 > This is an example application. It is **not published** to any package registry. Its only release artefact is a GitHub Release.
 
-## Purpose
+## What is inside
 
-This example shows how to compose the Syzygy layers in a SwiftUI app: one DI container, sign-in with session restore, data screens, and a showcase page per library. With Demo mode on (the default) nothing leaves the device and no keys are needed.
-
-## Screens
-
-| Screen | What it shows |
+| Screen | What it does |
 |---|---|
 | Sign in | Email and password, checked by your server or by the demo backend |
 | Home | A greeting from `GET /me`, and links to the other screens |
-| Activity | `GET /items` in the paged list, with pull to refresh |
-| Assistant | A chat with a streamed reply, and a tool that changes the theme |
-| Showcase | **Together** (cards that mix libraries), then Foundation, Core, Services, UI and AI |
+| Activity | `GET /items` page by page, with relative dates and pull to refresh |
+| Assistant | A chat with a streamed reply and a tool that changes the theme |
+| Showcase | Every public feature of the five libraries, live |
 | Settings | Demo mode, Appearance, AI Settings, app details and **Sign out** |
-
-`Features/` holds the app and `Showcase/` everything that only exists to show a library. Files listed under `sharedWithBase` in `showcase-coverage.json` are the same as in Base.
 
 ## Demo mode
 
-On by default, in debug and release builds. A **Demo** badge shows on every screen, and a backend inside the app (`App/Demo/DemoBackend.swift`) answers every request, whatever server address is set.
+On by default, in debug and release builds. A **Demo** badge shows on every screen, and a backend inside the app answers every request, whatever server address is set. No request leaves the device.
 
 | Field | Value |
 |---|---|
 | Email | `demo@syzygy.dev` |
 | Password | `demo1234` |
 
-These are demo values only, not secrets. Turn Demo mode off in **Settings**: that signs the demo user out, clears the demo data and switches to your server. With no address set, sign-in then says "API base URL not configured". A real session is kept while Demo mode is on and comes back when it is turned off.
+These are demo values only, not secrets. **Use the demo account** on the sign-in screen fills them in.
+
+Turn Demo mode off in **Settings**. That signs the demo user out, clears the demo data and switches to your server. With no address set, sign-in says "API base URL not configured". A real session is kept while Demo mode is on and comes back when it is turned off.
 
 ## Assistant and AI Settings
 
@@ -47,9 +43,56 @@ The assistant works without a key: it then uses the demo assistant, which runs o
 |---|---|
 | OpenAI-style | Base URL, model, API key |
 | Claude | Model, API key |
-| Custom | URL, model, API key; `Features/Assistant/CustomService.swift` is the template to change for your service |
+| Custom | URL, model, API key |
 
-While Demo mode is on, the demo assistant is always used, whatever is saved. The key is kept in the Keychain, never shown or logged, and **Remove key** deletes it. A key stored on a device can still be extracted: a production app should call its own server.
+- While Demo mode is on, the demo assistant is always used, whatever is saved.
+- The key is kept in the Keychain, never shown or logged, and **Remove key** deletes it.
+- A key stored on a device can still be extracted. A production app should call its own server.
+- For another service, copy `SyzygyExample/Features/Assistant/CustomService.swift` and change the request and the two readers.
+
+## Showcase
+
+Each entry has a control and a visible result. Everything runs on the device, against fakes or servers inside the app.
+
+| Page | Entries |
+|---|---|
+| Together | Networking, token refresh, events, state, streaming, theme |
+| Foundation | IDs, time, versions, errors, load state, paging, every contract, test fixtures |
+| Core | Dependency injection, configuration, event bus, flags, navigation, scheduling, state, validation |
+| Services | Networking, authentication, storage, files, WebSocket, push, redaction, online and offline |
+| UI | Every component with its main states, plus themes and tokens |
+| AI | Chat, errors, memory, search, the three connectors, agent |
+
+`showcase-coverage.json` lists the few public names that are not shown, each with a reason.
+
+## Project structure
+
+```
+SyzygyExample/
+├── SyzygyExampleApp.swift  Entry point and theme
+├── App/                    Settings, composition root, navigation shell, Demo mode
+├── Features/               The app: Auth, Home, Activity, Assistant, Settings
+└── Showcase/               One folder per page; only shows the libraries
+SyzygyExampleTests/         Unit tests
+```
+
+The app starts from Base: the same folders, start-up order, crash reporting and server address rules. The files listed under `sharedWithBase` in `showcase-coverage.json` are the same as in Base apart from the app's name. Nothing in `Features/` uses `Showcase/`, so you can delete that folder, its routes in `App/` and the `SyzygyFoundationTesting` and `SyzygyServicesTesting` products, which are linked only to be shown.
+
+## Requirements
+
+- iOS 17.0+
+- Swift 6.2+
+- Xcode 26.0+
+
+## Getting started
+
+1. Clone the repository:
+   ```sh
+   git clone https://github.com/Syzygy-Hub/syzygy-example-ios.git
+   cd syzygy-example-ios
+   ```
+2. This version needs the 3.5.7 libraries, and the project still pins 3.5.0. Until 3.5.7 is published, build through a workspace that adds local clones of the five libraries, as the [Base README](https://github.com/Syzygy-Hub/syzygy-base-ios#before-357-is-published) describes. Name it `SyzygyExampleLocal.xcworkspace`; Git ignores it.
+3. Run the `SyzygyExample` scheme on an iOS Simulator, and choose **Use the demo account**.
 
 ## Connect your server
 
@@ -65,33 +108,30 @@ Set `apiBaseURL` in `SyzygyExample/App/AppConfig.swift` (`dev` for Debug builds,
 
 `/me` and `/items` get `Authorization: Bearer <access token>` over `https`. `id` is a string and `created_at` is ISO 8601, for example `2026-12-30T10:00:00Z`.
 
-## Requirements
+## Release
 
-- iOS 17.0+
-- Xcode 16.0+ (Swift 6)
+- Choose your team under **Signing & Capabilities**; the project ships without one.
+- Release builds write no logs and accept only an `https` server address.
+- Demo mode is part of release builds. For a real app, remove `App/Demo/` and the switch in Settings.
 
-## How to run
+## Checks
 
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/Syzygy-Hub/syzygy-example-ios.git
-   cd syzygy-example-ios
-   ```
-2. This version needs the 3.5.7 libraries, and the project still pins 3.5.0. Until they are published, add local clones of the five libraries to a workspace, as the [Base README](https://github.com/Syzygy-Hub/syzygy-base-ios#before-357-is-published) describes, and open that.
-3. Run the `SyzygyExample` scheme on an iOS Simulator.
-4. Run the unit tests:
-   ```sh
-   xcodebuild -project SyzygyExample.xcodeproj -scheme SyzygyExample -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
-   ```
+```sh
+xcodebuild test -workspace SyzygyExampleLocal.xcworkspace -scheme SyzygyExample \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+swiftlint --strict
+```
+
+The tests open every showcase entry and use its first control. Tests that need the Keychain are skipped in unsigned builds. The [example check](https://github.com/Syzygy-Hub/.github/tree/main/engineering/tooling/example-check) reports a public feature that is not shown and a shared file that differs from Base.
 
 ## Library compatibility
 
-Version 3.5.7 needs the 3.5.7 libraries. Until they are published the five layers stay pinned to exactly 3.5.0 in `SyzygyExample.xcodeproj`. The `depends_on` constraints in `syzygy.yml` are `>=3.5.0`. The compatibility table is in [example-apps-standard.md](https://github.com/Syzygy-Hub/.github/blob/main/engineering/standards/example-apps-standard.md#4-compatibility-table).
+Version 3.5.7 needs the 3.5.7 libraries; its row is added when it is released. The table format is in the [example apps standard](https://github.com/Syzygy-Hub/.github/blob/main/engineering/standards/example-apps-standard.md#4-compatibility-table).
 
 | Example release | Foundation | Core | Services | AI | UI | Status |
 |---|---|---|---|---|---|---|
-| 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | Current |
-| 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | Previous release |
+| 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | Latest release |
+| 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | Earlier release |
 | 1.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | Earlier release |
 
 ## Versioning and release

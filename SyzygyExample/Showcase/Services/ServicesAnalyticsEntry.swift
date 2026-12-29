@@ -1,21 +1,37 @@
 import SwiftUI
 import SyzygyFoundation
+import SyzygyServicesTesting
+import syzygy_ui_ios
 
-struct ServicesAnalyticsEntry: View {
-    @State private var analytics = FakeAnalytics()
+struct ServicesAnalyticsEntry: ShowcaseItem {
+    static let title = "Analytics"
+    static let detail = "ConsoleAnalyticsProvider, an AnalyticsProvider for development: adds the session to each "
+        + "event and hides secrets. Nothing is sent."
+
+    @State private var analytics = ConsoleAnalyticsProvider()
     @State private var text = "Nothing tracked yet"
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Analytics: AnalyticsProvider",
-            detail: "Services' console provider is in SyzygyServicesTesting, which the app does not link. "
-                + "This is the app's own fake; nothing is sent."
-        ) {
-            Button("Track screen view") {
-                analytics.track(AnalyticsEvent(name: "screen_view", properties: ["screen_name": "Services"]))
-                text = analytics.lines.suffix(3).joined(separator: "\n")
-            }
-            Text(text)
+    var content: some View {
+        SecondaryButton("Track a screen view") {
+            analytics.trackScreen("Services")
+            show()
         }
+        SecondaryButton("Track an event with a secret") {
+            analytics.track(AnalyticsEvent(name: "signed_in", properties: ["plan": "free", "token": "demo-secret"]))
+            show()
+        }
+        SecondaryButton("Reset: a new session") {
+            analytics.reset()
+            text = "New session \(analytics.sessionId.prefix(8))"
+        }
+        ResultText(text)
+    }
+
+    private func show() {
+        let properties = analytics.lastTrackedProperties() ?? [:]
+        text = properties.sorted { $0.key < $1.key }.map { key, value in
+            guard case .string(let text) = value else { return "\(key) = \(value)" }
+            return "\(key) = \(key == "session_id" ? text.prefix(8) : text[...])"
+        }.joined(separator: "\n")
     }
 }

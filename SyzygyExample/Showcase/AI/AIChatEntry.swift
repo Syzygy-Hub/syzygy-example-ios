@@ -98,30 +98,28 @@ final class ChatShowcase {
     }
 }
 
-struct AIChatEntry: View {
+struct AIChatEntry: ShowcaseItem {
+    static let title = "Chat"
+    static let detail = "FakeLLMProvider, LLMProvider, LLMRequest, LLMMessage, ToolCall and ToolCallResult: a streamed "
+        + "demo reply. \"dark mode\" or \"light mode\" changes the chat panel through a tool call."
+
     @Environment(\.colorScheme) private var appScheme
     @State private var demo = ChatShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Chat: FakeLLMProvider",
-            detail: "Streams a demo reply with no key or network. \"dark mode\" or \"light mode\" "
-                + "changes the theme of the chat panel through a tool call."
-        ) {
-            TextField("Message", text: $demo.input)
-                .onSubmit(demo.send)
-            HStack {
-                Button("Send", action: demo.send).disabled(demo.isStreaming)
-                Spacer()
-                Button("Stop", action: demo.stop).disabled(!demo.isStreaming)
-            }
-            .buttonStyle(.borderless)
-            ChatPanel(demo: demo)
-                .environment(\.colorScheme, demo.theme?.colorScheme ?? appScheme)
-                .transformEnvironment(\.syzygyTheme) { theme in
-                    if let chosen = demo.theme { theme = chosen.theme }
-                }
+    var content: some View {
+        TextInput(label: "Message", text: $demo.input)
+            .submitLabel(.send)
+            .onSubmit(demo.send)
+        if demo.isStreaming {
+            SecondaryButton("Stop", action: demo.stop)
+        } else {
+            PrimaryButton("Send", action: demo.send)
         }
+        ChatPanel(demo: demo)
+            .environment(\.colorScheme, demo.theme?.colorScheme ?? appScheme)
+            .transformEnvironment(\.syzygyTheme) { theme in
+                if let chosen = demo.theme { theme = chosen.theme }
+            }
     }
 }
 
@@ -140,7 +138,7 @@ private struct ChatPanel: View {
         .foregroundStyle(theme.colors.textPrimary)
         .padding(theme.spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.colors.background)
+        .background(theme.colors.surface)
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
     }
 }

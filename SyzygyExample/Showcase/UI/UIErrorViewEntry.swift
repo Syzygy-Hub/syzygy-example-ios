@@ -11,19 +11,16 @@ final class ErrorViewShowcase {
     func retry() { retries += 1 }
 }
 
-struct UIErrorViewEntry: View {
+struct UIErrorViewEntry: ShowcaseItem {
+    static let title = "Error view"
+    static let detail = "ErrorStateView: the error's message. Retry appears only for errors worth trying again."
+
     @State private var demo = ErrorViewShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Error view: ErrorStateView(error:)",
-            detail: "Shows the error's message. Retry appears only for errors worth retrying."
-        ) {
-            Toggle("Retryable error", isOn: $demo.isRetryable)
-            ErrorStateView(error: demo.error, retryAction: demo.retry)
-                .buttonStyle(.borderless)
-                .frame(maxWidth: .infinity)
-            Text("Retries: \(demo.retries)")
-        }
+    var content: some View {
+        ToggleSwitch(label: "Retryable error", isOn: $demo.isRetryable)
+        ErrorStateView(error: demo.error, retryAction: demo.retry)
+            .frame(maxWidth: .infinity)
+        ResultText("Retries: \(demo.retries)")
     }
 }

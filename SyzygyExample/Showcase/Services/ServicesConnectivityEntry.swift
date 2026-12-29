@@ -2,14 +2,16 @@ import Combine
 import SwiftUI
 import SyzygyFoundation
 import SyzygyServices
+import syzygy_ui_ios
 
-/// What the detector reports, unless the app pretends to be offline.
+/// What the device's detector reports, until another state is chosen by hand.
 @Observable
 final class ConnectivityShowcase {
-    var pretendOffline = false
+    /// `nil` follows the device.
+    var pretended: ConnectivityState?
     private(set) var detected: ConnectivityState
 
-    var state: ConnectivityState { pretendOffline ? .disconnected : detected }
+    var state: ConnectivityState { pretended ?? detected }
 
     private let provider: any ConnectivityProvider
     private var subscription: AnyCancellable?
@@ -23,16 +25,18 @@ final class ConnectivityShowcase {
     }
 }
 
-struct ServicesConnectivityEntry: View {
+struct ServicesConnectivityEntry: ShowcaseItem {
+    static let title = "Online and offline"
+    static let detail = "NWPathConnectivityProvider watches the device's network path. "
+        + "The other choices only change what this screen shows."
+
     @State private var demo = ConnectivityShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Online / offline: NWPathConnectivityProvider",
-            detail: "Watches the device's network path. The switch only changes what this screen shows."
-        ) {
-            Toggle("Pretend offline", isOn: $demo.pretendOffline)
-            Text("State: \(String(describing: demo.state))")
-        }
+    var content: some View {
+        SecondaryButton("Pretend disconnected") { demo.pretended = .disconnected }
+        SecondaryButton("Pretend connected") { demo.pretended = .connected }
+        SecondaryButton("Pretend unknown") { demo.pretended = .unknown }
+        SecondaryButton("Follow the device") { demo.pretended = nil }
+        ResultText("State: \(String(describing: demo.state)) (\(demo.pretended == nil ? "this device" : "pretended"))")
     }
 }

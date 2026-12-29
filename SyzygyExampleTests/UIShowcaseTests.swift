@@ -9,14 +9,6 @@ import UIKit
 @MainActor
 struct UIShowcaseTests {
 
-    private func eventually(_ condition: () -> Bool) async -> Bool {
-        for _ in 0..<500 {
-            if condition() { return true }
-            try? await Task.sleep(nanoseconds: 10_000_000)
-        }
-        return false
-    }
-
     @Test func formListsEveryMessageOnSubmit() {
         let demo = FormShowcase()
         demo.submit()
@@ -34,15 +26,6 @@ struct UIShowcaseTests {
         #expect(!demo.error.isRetryable)
         demo.retry()
         #expect(demo.retries == 1)
-    }
-
-    @Test func offlineSwitchReportsToTheDetector() {
-        let demo = OfflineBannerShowcase()
-        #expect(demo.detector.state == .connected)
-        demo.isOffline = true
-        #expect(demo.detector.state == .disconnected)
-        demo.isOffline = false
-        #expect(demo.detector.state == .connected)
     }
 
     @Test func loadStateChoicesCoverEveryState() {
@@ -93,7 +76,7 @@ struct UIShowcaseTests {
     @Test func imagesLoadFromTheAppAndFailuresAreRecorded() async throws {
         let demo = ImagesShowcase()
         await demo.start()
-        #expect(demo.addresses.map(\.name) == ["Loads", "Missing", "Refused"])
+        #expect(demo.addresses.map(\.name) == ["Loaded", "Failed", "Refused"])
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: VStack {

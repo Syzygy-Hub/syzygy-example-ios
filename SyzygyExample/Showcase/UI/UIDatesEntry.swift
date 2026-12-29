@@ -26,23 +26,20 @@ final class DatesShowcase {
     }
 }
 
-struct UIDatesEntry: View {
+struct UIDatesEntry: ShowcaseItem {
+    static let title = "Dates"
+    static let detail = "SyzygyDateFormatter, FormattedDateText and DatePickerField, in the chosen locale."
+
     @State private var demo = DatesShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Dates: SyzygyDateFormatter, FormattedDateText, DatePickerField",
-            detail: "The platform's formatting for the chosen locale."
-        ) {
-            Picker("Locale", selection: $demo.localeName) {
-                ForEach(DatesShowcase.locales, id: \.self) { Text($0) }
-            }
-            DatePickerField(label: "Date", date: $demo.date, formatter: demo.formatter, style: .medium)
-                .buttonStyle(.borderless)
-            ForEach(SyzygyDateStyle.allCases, id: \.self) { style in
-                LabeledContent(String(describing: style)) {
-                    FormattedDateText(demo.timestamp, style: style, formatter: demo.formatter, now: demo.now)
-                }
+    var content: some View {
+        SegmentedControl(options: DatesShowcase.locales, selection: $demo.localeName) {
+            ["en_US": "US", "en_GB": "UK", "hi_IN": "India"][$0] ?? $0
+        }
+        DatePickerField(label: "Date", date: $demo.date, formatter: demo.formatter, style: .medium)
+        ForEach(SyzygyDateStyle.allCases, id: \.self) { style in
+            LabeledContent(String(describing: style).capitalized) {
+                FormattedDateText(demo.timestamp, style: style, formatter: demo.formatter, now: demo.now)
             }
         }
     }

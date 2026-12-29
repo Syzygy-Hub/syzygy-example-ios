@@ -7,21 +7,15 @@ import Testing
 @MainActor
 struct ServicesShowcaseTests {
 
-    private func eventually(_ condition: () -> Bool) async -> Bool {
-        for _ in 0..<200 {
-            if condition() { return true }
-            try? await Task.sleep(nanoseconds: 10_000_000)
-        }
-        return false
-    }
-
     @Test func pretendOfflineOverridesTheDetector() async {
         let detector = FakeConnectivity()
         let demo = ConnectivityShowcase(provider: detector)
         #expect(demo.state == .connected)
-        demo.pretendOffline = true
+        demo.pretended = .disconnected
         #expect(demo.state == .disconnected)
-        demo.pretendOffline = false
+        demo.pretended = .unknown
+        #expect(demo.state == .unknown)
+        demo.pretended = nil
         detector.set(.disconnected)
         #expect(await eventually { demo.state == .disconnected })
         detector.set(.connected)
@@ -38,7 +32,7 @@ struct ServicesShowcaseTests {
 
     @Test func redactionHidesEverySecret() async {
         let demo = RedactionShowcase()
-        await demo.send()
+        await demo.sendSecrets()
         #expect(demo.text.contains("token=<redacted>&key=<redacted>&page=2"))
         #expect(demo.text.contains("Authorization: <redacted>"))
         for secret in RedactionShowcase.secrets {
@@ -125,12 +119,38 @@ struct ServicesShowcaseTests {
         #expect(demo.text == "Version 2, new checkout off. Requests made: 2")
     }
 
-    @Test func breadcrumbsAreStampedByTheFakeClock() {
+    @Test func breadcrumbsAreStampedAndDetailsRedacted() {
         let demo = CrashShowcase()
         demo.leaveBreadcrumb()
         demo.leaveBreadcrumb()
+        demo.setMetadata()
+        #expect(demo.text == "1 s: Opened checkout\n2 s: Opened checkout\ncart = 3 items\npassword = <redacted>")
         demo.recordError()
-        #expect(demo.text.contains("breadcrumb at 1 s: Opened checkout\nbreadcrumb at 2 s: Opened checkout\nerror: "))
+        #expect(demo.text.hasPrefix("Recorded with 2 breadcrumb(s)"))
+    }
+
+    @Test func anAddressWithASpaceIsHiddenWhole() async {
+        let demo = RedactionShowcase()
+        await demo.sendAddressWithSpace()
+        #expect(demo.text.contains("password=<redacted>"))
+        #expect(!demo.text.contains("correct") && !demo.text.contains("horse"))
+    }
+
+    @Test func aBusyPageIsRetriedOnce() async {
+        let demo = NetworkingShowcase()
+        await demo.getWithRetry(waiting: false)
+        #expect(demo.text == "Answers: 503, then 200. Waits skipped: 1")
+    }
+
+    @Test func readingTextAsANumberExplainsWhy() async {
+        let demo = PersistenceShowcase(
+            settings: UserDefaultsStorageProvider(defaults: UserDefaults(suiteName: "test-storage") ?? .standard),
+            secure: MemoryStorage()
+        )
+        await demo.save("abc")
+        await demo.readAsNumber()
+        #expect(demo.text.hasPrefix("decoding_failed: Type mismatch"))
+        await demo.clear()
     }
 
     @Test func webSocketEchoesThroughTheLoopbackServer() async {

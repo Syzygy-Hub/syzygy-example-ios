@@ -6,7 +6,10 @@ nonisolated enum ShowcaseStorage {
     static let settings = UserDefaultsStorageProvider(
         defaults: UserDefaults(suiteName: "showcase.services") ?? .standard
     )
-    static let secure = KeychainStorageProvider(service: "dev.syzygy.example.showcase")
+    static let secure = KeychainStorageProvider(
+        service: "dev.syzygy.example.showcase",
+        accessibility: KeychainAccessibility.whenUnlockedThisDeviceOnly
+    )
     static let files = FileManagerFileProvider().temporaryDirectory.appendingPathComponent("showcase")
 
     /// Called at sign-out. Each part is cleared even if another one fails.

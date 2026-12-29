@@ -1,5 +1,7 @@
 import SwiftUI
 import SyzygyServices
+import SyzygyServicesTesting
+import syzygy_ui_ios
 
 @Observable
 final class RemoteConfigShowcase {
@@ -25,23 +27,29 @@ final class RemoteConfigShowcase {
         text = "Version \(version), new checkout \(checkout). Requests made: \(client.requestCount)"
     }
 
+    /// The stand-in for tests and previews, behind the same protocol.
+    func readInMemory() {
+        let provider: any RemoteConfigProvider = InMemoryRemoteConfigProvider(initialValues: ["version": 7])
+        text = "In memory: version \(provider.int(forKey: "version") ?? 0)"
+    }
+
     func advanceOneHour() {
         clock.advance(seconds: 3600)
         text = "Fake clock moved 1 hour"
     }
 }
 
-struct ServicesRemoteConfigEntry: View {
+struct ServicesRemoteConfigEntry: ShowcaseItem {
+    static let title = "Remote config"
+    static let detail = "RemoteConfigProvider, NetworkedRemoteConfigProvider and "
+        + "InMemoryRemoteConfigProvider: typed values, cached for an hour. Uses a fake server and a fake clock."
+
     @State private var demo = RemoteConfigShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "RemoteConfig: NetworkedRemoteConfigProvider",
-            detail: "Typed values, cached for an hour. Uses a fake server and a fake clock."
-        ) {
-            Button("Fetch") { Task { await demo.fetch() } }
-            Button("Move clock 1 hour") { demo.advanceOneHour() }
-            Text(demo.text)
-        }
+    var content: some View {
+        SecondaryButton("Fetch") { Task { await demo.fetch() } }
+        SecondaryButton("Read an in-memory provider") { demo.readInMemory() }
+        SecondaryButton("Move clock 1 hour") { demo.advanceOneHour() }
+        ResultText(demo.text)
     }
 }

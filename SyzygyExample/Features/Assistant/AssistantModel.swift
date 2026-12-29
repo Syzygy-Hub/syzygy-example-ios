@@ -96,7 +96,7 @@ final class AssistantModel {
         } catch {
             // After a stop the list belongs to the next message.
             if Task.isCancelled { return }
-            self.error = error as? AIError ?? AIError(.provider, "The reply failed.")
+            self.error = error as? AIError ?? AIError(.provider, "The assistant could not reply.")
         }
         if !Task.isCancelled { isReplying = false }
     }

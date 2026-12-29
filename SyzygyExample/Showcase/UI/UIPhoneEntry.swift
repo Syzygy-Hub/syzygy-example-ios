@@ -9,17 +9,18 @@ final class PhoneShowcase {
     var formatted: String { PhoneNumberParser.format(digits, dialCode: country.dialCode) }
 }
 
-struct UIPhoneEntry: View {
+struct UIPhoneEntry: ShowcaseItem {
+    static let title = "Phone numbers"
+    static let detail = "PhoneInput, PhoneCountry and PhoneNumberParser: grouped for the country when you leave the "
+        + "field. No digit is dropped."
+
     @State private var demo = PhoneShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Phone numbers: PhoneInput by country",
-            detail: "Grouped for the chosen country when you leave the field. No digit is dropped."
-        ) {
-            PhoneInput(label: "Phone", selectedCountry: $demo.country, digits: $demo.digits)
-                .buttonStyle(.borderless)
-            Text("Formatted: \(demo.formatted)")
-        }
+    private let countries = PhoneCountry.defaultCountries.filter { ["+44", "+61", "+91"].contains($0.dialCode) }
+
+    var content: some View {
+        SegmentedControl(options: countries, selection: $demo.country) { "\($0.flag) \($0.dialCode)" }
+        PhoneInput(label: "Phone", selectedCountry: $demo.country, digits: $demo.digits)
+        ResultText("Formatted for \(demo.country.name): \(demo.formatted)")
     }
 }

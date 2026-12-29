@@ -87,12 +87,12 @@ nonisolated struct AISettingsStore: Sendable {
         try await secure.get(Self.keyEntry(for: provider))
     }
 
-    /// Saves the key first: when that fails, nothing else is saved.
-    func save(_ settings: AISettings, key: String?) async throws {
-        if let key {
-            try await secure.set(key, for: Self.keyEntry(for: settings.provider))
-        }
+    func save(_ settings: AISettings) async throws {
         try await plain.set(settings, for: Self.settingsKey)
+    }
+
+    func saveKey(_ key: String, for provider: AssistantProvider) async throws {
+        try await secure.set(key, for: Self.keyEntry(for: provider))
     }
 
     func removeKey(for provider: AssistantProvider) async throws {

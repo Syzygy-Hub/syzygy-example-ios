@@ -22,6 +22,7 @@ final class PagedListShowcase {
     func loadNext() -> Task<Void, Never> {
         let number = (state.value?.pageNumber ?? 0) + 1
         state = state.startLoading()
+        requests += 1
         return Task { await load(page: number) }
     }
 
@@ -32,7 +33,6 @@ final class PagedListShowcase {
     }
 
     private func load(page number: Int) async {
-        requests += 1
         try? await Task.sleep(for: delay)
         if failNextRequest {
             failNextRequest = false
@@ -47,32 +47,25 @@ final class PagedListShowcase {
     }
 }
 
-struct UIPagedListEntry: View {
+struct UIPagedListEntry: ShowcaseItem {
+    static let title = "Paged list"
+    static let detail = "PagedList: asks a fake server for the next of three pages when you reach the last row."
+
     @State private var demo = PagedListShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Paged list: PagedList",
-            detail: "Asks a fake server for the next of three pages when you reach the last row."
-        ) {
-            Toggle("Fail the next request", isOn: $demo.failNextRequest)
+    var content: some View {
+        PrimaryButton("Load from the start") { demo.reset() }
+        ToggleSwitch(label: "Fail the next request", isOn: $demo.failNextRequest)
+        if demo.requests > 0 {
             PagedList(
                 demo.state,
                 id: \.self,
                 loadNext: { demo.loadNext() },
                 retry: { demo.loadNext() },
-                row: { item in
-                    Text(item)
-                        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                }
+                row: { ListRow(title: $0) }
             )
-            .buttonStyle(.borderless)
-            .frame(height: 220)
-            Text("Items: \(demo.state.value?.items.count ?? 0). Requests: \(demo.requests)")
-            Button("Start again") { demo.reset() }
+            .frame(height: 260)
         }
-        .task {
-            if demo.requests == 0 { demo.loadNext() }
-        }
+        ResultText("Items: \(demo.state.value?.items.count ?? 0). Requests: \(demo.requests)")
     }
 }

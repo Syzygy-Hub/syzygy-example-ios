@@ -20,8 +20,8 @@ final class ImagesShowcase {
         do {
             let base = try await server.start()
             addresses = [
-                ("Loads", base.appendingPathComponent("photo.png")),
-                ("Missing", base.appendingPathComponent("missing.png")),
+                ("Loaded", base.appendingPathComponent("photo.png")),
+                ("Failed", base.appendingPathComponent("missing.png")),
                 ("Refused", URL(fileURLWithPath: "/private/photo.png"))
             ]
         } catch {
@@ -41,35 +41,32 @@ final class ImagesShowcase {
     }
 }
 
-struct UIImagesEntry: View {
+struct UIImagesEntry: ShowcaseItem {
+    static let title = "Images"
+    static let detail = "LazyImageView: http and https only, with time and size limits. The pictures come from a "
+        + "server inside the app. A failure records the host and reason only."
+
+    @Environment(\.syzygyTheme) private var theme
     @State private var demo = ImagesShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Images: LazyImageView",
-            detail: "Only http and https, with time and size limits. The pictures come from a server inside "
-                + "the app. A failure records the host and reason only."
-        ) {
-            HStack(spacing: 16) {
-                ForEach(demo.addresses, id: \.name) { address in
-                    VStack {
-                        LazyImageView(
-                            url: address.url,
-                            accessibilityLabel: address.name,
-                            logger: demo.recorder,
-                            analytics: demo.recorder
-                        )
-                        .frame(width: 80, height: 80)
-                        Text(address.name)
-                            .font(.caption)
-                    }
+    var content: some View {
+        PrimaryButton("Load the images") { Task { await demo.start() } }
+        HStack(alignment: .top, spacing: theme.spacing.md) {
+            ForEach(demo.addresses, id: \.name) { address in
+                VStack(spacing: theme.spacing.xs) {
+                    LazyImageView(
+                        url: address.url,
+                        accessibilityLabel: address.name,
+                        logger: demo.recorder,
+                        analytics: demo.recorder
+                    )
+                    .frame(width: 80, height: 80)
+                    Text(address.name)
+                        .font(theme.typography.caption)
+                        .foregroundStyle(theme.colors.textPrimary)
                 }
             }
-            // A fixed height: the pictures arrive after the list has measured the row.
-            .frame(height: 104)
-            Text(demo.lines.joined(separator: "\n"))
-                .font(.footnote.monospaced())
         }
-        .task { await demo.start() }
+        ResultText(demo.lines.isEmpty ? "No failure recorded yet" : demo.lines.joined(separator: "\n"))
     }
 }

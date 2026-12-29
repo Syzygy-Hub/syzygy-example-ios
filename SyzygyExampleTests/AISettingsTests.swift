@@ -138,6 +138,20 @@ struct AISettingsTests {
         #expect(try await app.settings.get(AISettingsStore.settingsKey) == nil)
     }
 
+    @Test func whenOnlyTheSettingsFailTheKeyIsKeptAndTheMessageSaysSo() async throws {
+        let secure = MemoryStorage()
+        let configuration = AssistantConfiguration(
+            isDemoMode: false, store: AISettingsStore(plain: BrokenStorage(), secure: secure),
+            demoProvider: FakeLLMProvider(delayMs: 0), transport: ScriptedTransport()
+        )
+        let form = try await saveClaude(in: configuration)
+
+        #expect(form.notice == .failed("The settings could not be saved. Please try again."))
+        #expect(form.key.isEmpty && form.hasSavedKey)
+        #expect(try await secure.get(AISettingsStore.keyEntry(for: .claude)) == Self.key)
+        #expect(configuration.settings == AISettings())
+    }
+
     @Test func changingTheProviderClearsTheChatButANewModelDoesNot() async throws {
         let app = try await TestApp(demoMode: false, server: ScriptedServer(["/auth/login": .tokens()]))
         let runtime = await app.launch()
@@ -234,10 +248,10 @@ struct AISettingsTests {
         let store = AISettingsStore(
             plain: MemoryStorage(), secure: KeychainStorageProvider(service: "test-\(UUID().uuidString)")
         )
-        try await store.save(AISettings(), key: Self.key)
-        #expect(try await store.key(for: .demo) == Self.key)
-        try await store.removeKey(for: .demo)
-        #expect(try await store.key(for: .demo) == nil)
+        try await store.saveKey(Self.key, for: .claude)
+        #expect(try await store.key(for: .claude) == Self.key)
+        try await store.removeKey(for: .claude)
+        #expect(try await store.key(for: .claude) == nil)
     }
 
     // MARK: - Set-up

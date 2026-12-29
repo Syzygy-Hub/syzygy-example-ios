@@ -11,6 +11,7 @@ nonisolated enum AppRoute: Route, Hashable {
     case aiSettings
     case showcase
     case showcasePage(ShowcasePage)
+    case showcaseEntry(ShowcasePage, title: String)
 
     var path: String {
         switch self {
@@ -21,6 +22,7 @@ nonisolated enum AppRoute: Route, Hashable {
         case .aiSettings: "settings/ai"
         case .showcase: "showcase"
         case .showcasePage(let page): "showcase/\(page.rawValue)"
+        case .showcaseEntry(let page, let title): "showcase/\(page.rawValue)/\(title)"
         }
     }
 

@@ -1,53 +1,66 @@
 import SwiftUI
 import SyzygyAI
 import SyzygyFoundation
+import syzygy_ui_ios
 
 @Observable
 final class MemoryShowcase {
     var note = "I like green tea"
-    var question = "tea"
-    private(set) var remembered: [String] = []
-    private(set) var found: [String] = []
+    var query = "tea"
+    var namespace = "home"
+    private(set) var text = "Nothing remembered yet"
 
-    private let memory = InMemoryMemoryManager()
-    private let documents = InMemoryRAGProvider()
+    private let memory: any NamespacedMemoryManager = InMemoryMemoryManager()
     private var count = 0
 
     func remember() async {
         guard !note.isEmpty else { return }
         count += 1
-        let entry = MemoryEntry(id: "note-\(count)", content: note, timestamp: .now(), type: "note")
-        try? await memory.add(entry)
-        note = ""
+        let turn = ConversationTurn(role: .user, content: note, timestamp: .now())
+        let entry = MemoryEntry(
+            id: "note-\(count)", content: turn.content, timestamp: turn.timestamp, type: turn.role.rawValue
+        )
+        try? await memory.addToNamespace(entry: entry, namespace: namespace)
+        await recall("")
+    }
+
+    /// The short form of the protocol, which always uses the default namespace.
+    func countDefault() async {
+        let basic: any MemoryManager = memory
+        let entries = (try? await basic.retrieve(query: "", limit: 100)) ?? []
+        text = "In the default namespace: \(entries.count) notes"
     }
 
     func search() async {
-        await documents.add(id: "tea", text: "Green tea is brewed below boiling.")
-        await documents.add(id: "coffee", text: "Coffee is brewed just below boiling.")
-        await documents.add(id: "sky", text: "A syzygy is an alignment of three bodies.")
-        let notes = (try? await memory.retrieve(query: question, limit: 5)) ?? []
-        remembered = notes.map(\.content)
-        let chunks = (try? await documents.retrieve(question)) ?? []
-        found = chunks.map { "\($0.id ?? "") \(Int(($0.score * 100).rounded()))%" }
+        await recall(query)
+    }
+
+    func forget() async {
+        try? await memory.clearNamespace(namespace: namespace)
+        await recall("")
+    }
+
+    private func recall(_ words: String) async {
+        let found = (try? await memory.retrieveFromNamespace(query: words, namespace: namespace, limit: 5)) ?? []
+        text = "In \(namespace): " + (found.isEmpty ? "nothing" : found.map(\.content).joined(separator: "; "))
     }
 }
 
-struct AIMemoryEntry: View {
+struct AIMemoryEntry: ShowcaseItem {
+    static let title = "Memory"
+    static let detail = "MemoryManager, NamespacedMemoryManager, InMemoryMemoryManager, MemoryEntry and "
+        + "ConversationTurn: notes kept in memory, apart for each namespace."
+
     @State private var demo = MemoryShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Memory and search: InMemoryMemoryManager, InMemoryRAGProvider",
-            detail: "Keeps notes and searches three built-in documents, all in memory."
-        ) {
-            TextField("Note", text: $demo.note)
-            Button("Remember") { Task { await demo.remember() } }
-                .buttonStyle(.borderless)
-            TextField("Search for", text: $demo.question)
-            Button("Search") { Task { await demo.search() } }
-                .buttonStyle(.borderless)
-            Text("Notes: \(demo.remembered.isEmpty ? "none" : demo.remembered.joined(separator: "; "))")
-            Text("Documents: \(demo.found.isEmpty ? "none" : demo.found.joined(separator: ", "))")
-        }
+    var content: some View {
+        TextInput(label: "Note", text: $demo.note)
+        SecondaryButton("Remember") { Task { await demo.remember() } }
+        TextInput(label: "Search for", text: $demo.query)
+        SecondaryButton("Search") { Task { await demo.search() } }
+        SecondaryButton("Count the default namespace") { Task { await demo.countDefault() } }
+        SecondaryButton("Forget this namespace") { Task { await demo.forget() } }
+        SegmentedControl(options: ["home", "work"], selection: $demo.namespace) { $0.capitalized }
+        ResultText(demo.text)
     }
 }

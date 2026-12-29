@@ -1,5 +1,6 @@
 import SwiftUI
 import SyzygyServices
+import syzygy_ui_ios
 
 @Observable
 final class DeviceShowcase {
@@ -21,16 +22,15 @@ final class DeviceShowcase {
     }
 }
 
-struct ServicesDeviceEntry: View {
+struct ServicesDeviceEntry: ShowcaseItem {
+    static let title = "Device"
+    static let detail = "DeviceProvider and PlatformDeviceProvider: an installation ID kept in the Keychain, "
+        + "and the OS and app versions."
+
     @State private var demo = DeviceShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "DeviceServices: PlatformDeviceProvider",
-            detail: "An installation ID kept in the Keychain, and the OS and app versions."
-        ) {
-            Button("Read device details") { demo.read() }
-            Text(demo.text)
-        }
+    var content: some View {
+        SecondaryButton("Read device details") { demo.read() }
+        ResultText(demo.text)
     }
 }

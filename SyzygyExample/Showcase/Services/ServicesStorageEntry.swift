@@ -1,6 +1,7 @@
 import SwiftUI
 import SyzygyFoundation
 import SyzygyServices
+import syzygy_ui_ios
 
 @Observable
 final class PersistenceShowcase {
@@ -35,6 +36,18 @@ final class PersistenceShowcase {
         }
     }
 
+    /// The note is text, so reading it as a number fails and says why.
+    func readAsNumber() async {
+        do {
+            _ = try await settings.get(StorageKey<Int>(identifier: key.identifier))
+            text = "Save something first"
+        } catch SyzygyStorageError.decodingFailed(let cause as StorageServiceError) {
+            text = "\(cause.code.rawValue): \(cause.message)"
+        } catch {
+            text = message(error)
+        }
+    }
+
     func clear() async {
         await run("Cleared") {
             try await settings.clear()
@@ -56,20 +69,20 @@ final class PersistenceShowcase {
     }
 }
 
-struct ServicesPersistenceEntry: View {
+struct ServicesStorageEntry: ShowcaseItem {
+    static let title = "Storage"
+    static let detail = "UserDefaultsStorageProvider, KeychainStorageProvider, KeychainAccessibility and "
+        + "StorageServiceError. Clear removes only what these two wrote."
+
     @State private var demo = PersistenceShowcase()
     @State private var note = "Hello"
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Persistence: UserDefaults and Keychain storage",
-            detail: "Saves a value in both, on this device. Clear removes only what these two wrote."
-        ) {
-            TextField("Value", text: $note)
-            Button("Save") { Task { await demo.save(note) } }
-            Button("Read") { Task { await demo.read() } }
-            Button("Clear") { Task { await demo.clear() } }
-            Text(demo.text)
-        }
+    var content: some View {
+        TextInput(label: "Value", text: $note)
+        SecondaryButton("Save") { Task { await demo.save(note) } }
+        SecondaryButton("Read") { Task { await demo.read() } }
+        SecondaryButton("Read as a number") { Task { await demo.readAsNumber() } }
+        SecondaryButton("Clear") { Task { await demo.clear() } }
+        ResultText(demo.text)
     }
 }

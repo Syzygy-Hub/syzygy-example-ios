@@ -18,5 +18,18 @@
     "SyzygyExampleTests/ShellTests.swift",
     "SyzygyExampleTests/TestSupport.swift"
   ],
-  "notShown": []
+  "notShown": [
+    {
+      "names": [
+        "ai.URLSessionTransport"
+      ],
+      "reason": "The real HTTP transport. The Assistant uses it with a real provider; the showcase sends nothing over the network, so its connectors use a stand-in for the same AITransport protocol."
+    },
+    {
+      "names": [
+        "ai.AIFoundationCoded"
+      ],
+      "reason": "A helper protocol that only lets AIError have both its own code and the Foundation code; the Errors entry shows both codes."
+    }
+  ]
 }

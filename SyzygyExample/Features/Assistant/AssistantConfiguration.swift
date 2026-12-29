@@ -50,13 +50,14 @@ final class AssistantConfiguration {
         }
     }
 
-    /// - Parameter key: The new key, or `nil` to keep what is saved.
-    func save(_ newSettings: AISettings, key: String?) async throws {
-        try await store.save(newSettings, key: key)
-        change {
-            settings = newSettings
-            if key != nil { savedKeys.insert(newSettings.provider) }
-        }
+    func save(_ newSettings: AISettings) async throws {
+        try await store.save(newSettings)
+        change { settings = newSettings }
+    }
+
+    func saveKey(_ key: String, for provider: AssistantProvider) async throws {
+        try await store.saveKey(key, for: provider)
+        change { savedKeys.insert(provider) }
     }
 
     func removeKey(for provider: AssistantProvider) async throws {

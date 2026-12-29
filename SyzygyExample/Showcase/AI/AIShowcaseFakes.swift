@@ -23,16 +23,15 @@ nonisolated extension CustomLLMSpec {
 }
 
 /// Answers each connector in its own wire format, by the path it asked for.
-nonisolated struct DemoConnectorTransport: AITransport {
-    func path(for choice: ConnectorChoice) -> String {
-        switch choice {
-        case .openAI: "/v1/chat/completions"
-        case .claude: "/v1/messages"
-        case .custom: "/words"
-        }
-    }
+nonisolated final class DemoConnectorTransport: AITransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var path = ""
+
+    /// Where the last request went.
+    var lastPath: String { lock.withLock { path } }
 
     func send(_ request: AITransportRequest) async throws -> AITransportResponse {
+        lock.withLock { path = request.url.path() }
         let text: String
         switch request.url.path() {
         case "/v1/chat/completions":

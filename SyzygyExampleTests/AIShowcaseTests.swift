@@ -32,39 +32,55 @@ struct AIShowcaseTests {
         #expect(demo.lines.last?.text == "Stopped.")
     }
 
-    @Test func chosenErrorIsShownAndCanBeRetried() async {
+    @Test(arguments: [("Bad key", false), ("Rate limited", true), ("No network", true), ("Timeout", true)])
+    func aRetryableFailureSucceedsOnRetry(name: String, isRetryable: Bool) async throws {
         let demo = AIErrorShowcase()
-        await demo.run()
-        #expect(demo.error?.code == .rateLimited)
-        #expect(demo.error?.isRetryable == true)
-        demo.code = .authentication
-        await demo.run()
-        #expect(demo.error?.code == .authentication)
-        #expect(demo.error?.isRetryable == false)
-        #expect(demo.attempts == 2)
+        let code = try #require(AIErrorShowcase.choices.first { $0.name == name }).code
+        await demo.fail(with: code)
+        #expect(demo.error?.code == code)
+        #expect(demo.error?.isRetryable == isRetryable)
+        await demo.retry()
+        #expect(demo.error == nil)
+        #expect(demo.text.hasPrefix("Answered"))
     }
 
-    @Test func memoryAndSearchFindWhatMatches() async {
+    @Test func memoryIsKeptApartByNamespace() async {
         let demo = MemoryShowcase()
         await demo.remember()
         await demo.search()
-        #expect(demo.remembered == ["I like green tea"])
-        #expect(demo.found == ["tea 100%"])
-        demo.question = "brewed tea"
+        #expect(demo.text == "In home: I like green tea")
+        demo.namespace = "work"
         await demo.search()
-        #expect(demo.found == ["tea 100%", "coffee 50%"])
+        #expect(demo.text == "In work: nothing")
     }
 
-    @Test(arguments: [
-        (ConnectorChoice.openAI, "Hello from a made-up OpenAI-style server.", "/v1/chat/completions"),
-        (ConnectorChoice.claude, "Hello from a made-up Claude server.", "/v1/messages"),
-        (ConnectorChoice.custom, "Hello from a made-up custom server.", "/words")
-    ])
-    func connectorReadsItsReply(choice: ConnectorChoice, reply: String, path: String) async {
+    @Test func searchRanksWhatMatches() async {
+        let demo = SearchShowcase()
+        await demo.search()
+        #expect(demo.found == ["tea 100%", "coffee 50%"])
+        demo.bestOnly = true
+        await demo.search()
+        #expect(demo.found == ["tea 100%"])
+    }
+
+    @Test func eachConnectorReadsItsOwnFormat() async {
+        let request = LLMRequest(messages: [LLMMessage(role: .user, content: "Hello")], model: "demo")
         let demo = ConnectorShowcase()
-        demo.choice = choice
+        await demo.stream(from: AIOpenAIEntry.provider, request)
+        #expect(demo.text.hasPrefix("Sent to /v1/chat/completions\nHello from a made-up OpenAI-style server."))
+        await demo.stream(from: AIClaudeEntry.provider, request)
+        #expect(demo.text.hasPrefix("Sent to /v1/messages\nHello from a made-up Claude server."))
+        await demo.stream(from: AICustomEntry.provider, request)
+        #expect(demo.text.hasPrefix("Sent to /words\nHello from a made-up custom server."))
+    }
+
+    @Test func theAgentRunsItsToolOnlyWhenApproved() async {
+        let demo = AgentShowcase()
         await demo.run()
-        #expect(demo.reply == reply)
-        #expect(demo.address == path)
+        #expect(demo.text.contains("Tool set_theme: ok. The theme would be dark."))
+        #expect(demo.text.contains("Answer: Done.\nStopped: completed"))
+        demo.approves = false
+        await demo.run()
+        #expect(demo.text.contains("Tool set_theme: denied"))
     }
 }

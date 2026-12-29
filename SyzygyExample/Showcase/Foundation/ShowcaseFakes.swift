@@ -67,13 +67,17 @@ nonisolated final class FakeConnectivity: ConnectivityProvider, @unchecked Senda
     func dispose() { subject.send(completion: .finished) }
 }
 
-nonisolated final class FakeLogger: LoggerProtocol, @unchecked Sendable {
+nonisolated final class FakeLogger: TimestampingLogger, @unchecked Sendable {
+    let clock = ShowcaseClock()
     private let lock = NSLock()
     private var entries: [LogEntry] = []
 
-    var lines: [String] { lock.withLock { entries.map { "\($0.level): \($0.message)" } } }
+    var lines: [String] {
+        lock.withLock { entries.map { "\(Int($0.timestamp.secondsSinceEpoch)) s, \($0.level): \($0.message)" } }
+    }
 
     func log(_ entry: LogEntry) { lock.withLock { entries.append(entry) } }
+    func currentTimestamp() -> SyzygyTimestamp { clock.now() }
 }
 
 nonisolated final class FakeAnalytics: AnalyticsProvider, @unchecked Sendable {

@@ -44,12 +44,7 @@ struct RootView: View {
         ZStack {
             theme.colors.background.ignoresSafeArea()
             switch route {
-            case .start:
-                if let user = running.session.user {
-                    HomeView(model: user.home)
-                } else {
-                    LoginView(repository: running.session.repository)
-                }
+            case .start: startScreen(in: running)
             case .activity:
                 if let user = running.session.user {
                     ActivityView(model: user.activity)
@@ -61,8 +56,17 @@ struct RootView: View {
             case .settings: SettingsView(running: running)
             case .aiSettings: AISettingsView(configuration: running.assistant)
             case .showcase: ShowcaseView()
-            case .showcasePage(let page): page.screen
+            case .showcasePage(let page): ShowcasePageView(page: page)
+            case .showcaseEntry(let page, let title): page.screen(titled: title)
             }
+        }
+    }
+
+    @ViewBuilder private func startScreen(in running: RunningApp) -> some View {
+        if let user = running.session.user {
+            HomeView(model: user.home)
+        } else {
+            LoginView(repository: running.session.repository)
         }
     }
 }

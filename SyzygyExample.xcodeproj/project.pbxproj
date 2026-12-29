@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		AA000003BB000003CC000003 /* SyzygyFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = AA000002BB000002CC000002 /* SyzygyFoundation */; };
+		AA000013BB000013CC000013 /* SyzygyFoundationTesting in Frameworks */ = {isa = PBXBuildFile; productRef = AA000012BB000012CC000012 /* SyzygyFoundationTesting */; };
 		BB000003CC000003DD000003 /* SyzygyCore in Frameworks */ = {isa = PBXBuildFile; productRef = BB000002CC000002DD000002 /* SyzygyCore */; };
 		CC000003DD000003EE000003 /* SyzygyServices in Frameworks */ = {isa = PBXBuildFile; productRef = CC000002DD000002EE000002 /* SyzygyServices */; };
+		CC000013DD000013EE000013 /* SyzygyServicesTesting in Frameworks */ = {isa = PBXBuildFile; productRef = CC000012DD000012EE000012 /* SyzygyServicesTesting */; };
 		DD000003EE000003FF000003 /* SyzygyAI in Frameworks */ = {isa = PBXBuildFile; productRef = DD000002EE000002FF000002 /* SyzygyAI */; };
 		EE000003FF000003AA000003 /* syzygy-ui-ios in Frameworks */ = {isa = PBXBuildFile; productRef = EE000002FF000002AA000002 /* syzygy-ui-ios */; };
 /* End PBXBuildFile section */
@@ -48,8 +50,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA000003BB000003CC000003 /* SyzygyFoundation in Frameworks */,
+				AA000013BB000013CC000013 /* SyzygyFoundationTesting in Frameworks */,
 				BB000003CC000003DD000003 /* SyzygyCore in Frameworks */,
 				CC000003DD000003EE000003 /* SyzygyServices in Frameworks */,
+				CC000013DD000013EE000013 /* SyzygyServicesTesting in Frameworks */,
 				DD000003EE000003FF000003 /* SyzygyAI in Frameworks */,
 				EE000003FF000003AA000003 /* syzygy-ui-ios in Frameworks */,
 			);
@@ -104,8 +108,10 @@
 			name = SyzygyExample;
 			packageProductDependencies = (
 				AA000002BB000002CC000002 /* SyzygyFoundation */,
+				AA000012BB000012CC000012 /* SyzygyFoundationTesting */,
 				BB000002CC000002DD000002 /* SyzygyCore */,
 				CC000002DD000002EE000002 /* SyzygyServices */,
+				CC000012DD000012EE000012 /* SyzygyServicesTesting */,
 				DD000002EE000002FF000002 /* SyzygyAI */,
 				EE000002FF000002AA000002 /* syzygy-ui-ios */,
 			);
@@ -539,6 +545,11 @@
 			package = 63EE172930759807004E5C73 /* XCRemoteSwiftPackageReference "syzygy-foundation-ios" */;
 			productName = SyzygyFoundation;
 		};
+		AA000012BB000012CC000012 /* SyzygyFoundationTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 63EE172930759807004E5C73 /* XCRemoteSwiftPackageReference "syzygy-foundation-ios" */;
+			productName = SyzygyFoundationTesting;
+		};
 		BB000002CC000002DD000002 /* SyzygyCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 63EE172A3075981E004E5C73 /* XCRemoteSwiftPackageReference "syzygy-core-ios" */;
@@ -548,6 +559,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 63EE172B3075983A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-services-ios" */;
 			productName = SyzygyServices;
+		};
+		CC000012DD000012EE000012 /* SyzygyServicesTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 63EE172B3075983A004E5C73 /* XCRemoteSwiftPackageReference "syzygy-services-ios" */;
+			productName = SyzygyServicesTesting;
 		};
 		EE000002FF000002AA000002 /* syzygy-ui-ios */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -15,29 +15,27 @@ final class TrackingShowcase {
     func tapped() { taps += 1 }
 }
 
-struct UITrackingEntry: View {
+struct UITrackingEntry: ShowcaseItem {
+    static let title = "Logging and tracking"
+    static let detail = "Every button takes a trackingName, a LoggerProtocol and an AnalyticsProvider. "
+        + "With a name each tap is logged and tracked; without one nothing is recorded."
+
     @State private var demo = TrackingShowcase()
 
-    var body: some View {
-        ShowcaseEntry(
-            title: "Logging and tracking: buttons",
-            detail: "A button with a tracking name logs and tracks each tap. One without records nothing."
-        ) {
-            PrimaryButton(
-                "Tracked button",
-                trackingName: "showcase_tracked",
-                logger: demo.recorder,
-                analytics: demo.recorder
-            ) { demo.tapped() }
-            SecondaryButton(
-                "Untracked button",
-                trackingName: nil,
-                logger: demo.recorder,
-                analytics: demo.recorder
-            ) { demo.tapped() }
-            Text("Taps: \(demo.taps)")
-            Text(demo.lines.isEmpty ? "Nothing recorded yet" : demo.lines.suffix(4).joined(separator: "\n"))
-                .font(.footnote.monospaced())
-        }
+    var content: some View {
+        PrimaryButton(
+            "Tracked button",
+            trackingName: "showcase_tracked",
+            logger: demo.recorder,
+            analytics: demo.recorder
+        ) { demo.tapped() }
+        SecondaryButton(
+            "Untracked button",
+            trackingName: nil,
+            logger: demo.recorder,
+            analytics: demo.recorder
+        ) { demo.tapped() }
+        ResultText("Taps: \(demo.taps)")
+        ResultText(demo.lines.isEmpty ? "Nothing recorded yet" : demo.lines.suffix(4).joined(separator: "\n"))
     }
 }

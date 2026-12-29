@@ -6,20 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [3.5.7] - 2026-12-30
 
+Requires the Syzygy 3.5.7 libraries. The app now starts from the Base 3.5.7 skeleton.
+
 ### Added
 - Demo mode, on by default in debug and release builds: a backend inside the app, a badge on every screen, and a switch in Settings
 - Home greets the user from `GET /me`; Activity lists `GET /items` page by page
 - Assistant: a chat with a streamed reply, stop, retry, and a tool that changes the theme
 - AI Settings: Demo, OpenAI-style, Claude or Custom, with the key in the Keychain
 - Appearance (System, Light, Dark), kept across restarts
-- A showcase page for each library, beside the earlier cards
-- `showcase-coverage.json`, which lists the files shared with Base
+- Showcase: every public feature of the five libraries, with a gallery of every UI component
+- `showcase-coverage.json`: the files shared with Base, and the public names that are not shown, with reasons
+- Tests that open every showcase entry and use its first control
 
 ### Changed
-- **Breaking:** the app starts from the Base 3.5.7 skeleton; the Features screen is now Showcase > Together
+- **Breaking:** the Features screen is now Showcase > Together
 - **Breaking:** the demo account works in release builds too, and only while Demo mode is on
-- Release builds accept only an `https` server address
+- **Breaking:** release builds accept only an `https` server address
+- Signing out clears the user, the activity list, the chat and what the showcase saved
 - The Theme card changes its own preview panel; the look of the app is set in Settings
+
+### Removed
+- **Breaking:** `AuthMode`, `DemoAuthTransport` and `ThemeSettings`
 
 ## [3.5.0] - 2026-12-26
 
