@@ -22,8 +22,9 @@ This example shows how to compose the Syzygy layers in a SwiftUI app: one DI con
 | Sign in | Email and password, checked by your server or by the demo backend |
 | Home | A greeting from `GET /me`, and links to the other screens |
 | Activity | `GET /items` in the paged list, with pull to refresh |
+| Assistant | A chat with a streamed reply, and a tool that changes the theme |
 | Showcase | **Together** (cards that mix libraries), then Foundation, Core, Services, UI and AI |
-| Settings | Demo mode, Appearance, app details and **Sign out** |
+| Settings | Demo mode, Appearance, AI Settings, app details and **Sign out** |
 
 `Features/` holds the app and `Showcase/` everything that only exists to show a library. Files listed under `sharedWithBase` in `showcase-coverage.json` are the same as in Base.
 
@@ -37,6 +38,18 @@ On by default, in debug and release builds. A **Demo** badge shows on every scre
 | Password | `demo1234` |
 
 These are demo values only, not secrets. Turn Demo mode off in **Settings**: that signs the demo user out, clears the demo data and switches to your server. With no address set, sign-in then says "API base URL not configured". A real session is kept while Demo mode is on and comes back when it is turned off.
+
+## Assistant and AI Settings
+
+The assistant works without a key: it then uses the demo assistant, which runs on the device. Try "dark mode". To use a real service, turn Demo mode off and open **Settings > AI Settings**:
+
+| Provider | Fields |
+|---|---|
+| OpenAI-style | Base URL, model, API key |
+| Claude | Model, API key |
+| Custom | URL, model, API key; `Features/Assistant/CustomService.swift` is the template to change for your service |
+
+While Demo mode is on, the demo assistant is always used, whatever is saved. The key is kept in the Keychain, never shown or logged, and **Remove key** deletes it. A key stored on a device can still be extracted: a production app should call its own server.
 
 ## Connect your server
 

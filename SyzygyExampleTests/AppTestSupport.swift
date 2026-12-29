@@ -1,4 +1,5 @@
 import Foundation
+import SyzygyAI
 import SyzygyCore
 import SyzygyFoundation
 import SyzygyServices
@@ -54,6 +55,41 @@ nonisolated final class ScriptedServer: NetworkClientProtocol, @unchecked Sendab
     }
 }
 
+/// Reads nothing and fails every write.
+nonisolated struct BrokenStorage: StorageProvider {
+    func get<T: Codable & Sendable>(_ key: StorageKey<T>) async throws -> T? { key.defaultValue }
+    func set<T: Codable & Sendable>(_ value: T, for key: StorageKey<T>) async throws { throw Failure() }
+    func remove<T: Codable & Sendable>(_ key: StorageKey<T>) async throws { throw Failure() }
+    func clear() async throws { throw Failure() }
+
+    private struct Failure: Error {}
+}
+
+/// An AI service with scripted answers. It records what it receives.
+nonisolated final class ScriptedTransport: AITransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var reply: (status: Int, text: String)
+    private var received: [AITransportRequest] = []
+
+    init(status: Int = 500, _ text: String = "") {
+        reply = (status, text)
+    }
+
+    var requests: [AITransportRequest] { lock.withLock { received } }
+
+    func send(_ request: AITransportRequest) async throws -> AITransportResponse {
+        let reply = lock.withLock {
+            received.append(request)
+            return self.reply
+        }
+        let body = AsyncThrowingStream<Data, any Error> { continuation in
+            continuation.yield(Data(reply.text.utf8))
+            continuation.finish()
+        }
+        return AITransportResponse(status: reply.status, headers: ["Content-Type": "text/event-stream"], body: body)
+    }
+}
+
 let unconfigured = AppConfig(environment: .debug, apiBaseURL: "")
 
 /// One installed app. Its storage outlives a launch, so `launch()` again is a restart.
@@ -68,17 +104,26 @@ final class TestApp {
 
     let demoStorage = MemoryStorage()
     let realStorage = MemoryStorage()
+    let keyStorage: any StorageProvider
+    let aiTransport: ScriptedTransport
     let server: ScriptedServer
     let settings: UserDefaultsStorageProvider
-    let preferences: AppPreferences
+    /// Replace it with `BrokenStorage` to make saving fail.
+    var preferences: AppPreferences
     private(set) var builds: [Build] = []
 
     private let config: AppConfig
 
     /// - Parameter demoMode: The saved value; `nil` for a first start.
     init(
-        config: AppConfig = liveConfig, demoMode: Bool? = nil, server: ScriptedServer = ScriptedServer()
+        config: AppConfig = liveConfig,
+        demoMode: Bool? = nil,
+        server: ScriptedServer = ScriptedServer(),
+        keyStorage: any StorageProvider = MemoryStorage(),
+        aiTransport: ScriptedTransport = ScriptedTransport()
     ) async throws {
+        self.keyStorage = keyStorage
+        self.aiTransport = aiTransport
         self.config = config
         self.server = server
         settings = UserDefaultsStorageProvider(
@@ -89,14 +134,20 @@ final class TestApp {
     }
 
     func launch() async -> AppRuntime {
-        let runtime = AppRuntime(preferences: preferences) { [self] demoMode in
+        let runtime = AppRuntime(preferences: preferences) { [self] demoMode, setAppearance in
             let saved = await preferences.demoMode()
             let token = await token(in: demoStorage)
             builds.append(Build(demoMode: demoMode, saved: saved, hasDemoToken: token != nil))
             return await AppDependencies.makeContainer(
                 config: config,
-                demoMode: demoMode,
-                preferences: settings,
+                options: AppDependencies.Options(
+                    demoMode: demoMode,
+                    demoBackend: DemoBackend(latency: .zero),
+                    preferences: settings,
+                    keyStorage: keyStorage,
+                    aiTransport: aiTransport,
+                    setAppearance: setAppearance
+                ),
                 storage: demoMode ? demoStorage : realStorage,
                 transport: server
             )
@@ -118,6 +169,20 @@ extension AppRuntime {
         try await session?.repository.login(email: email, password: password)
         _ = await eventually { self.isSignedIn }
     }
+}
+
+/// `false` only when this build may not use the Keychain, as in an unsigned build. Any other
+/// failure counts as available, so that the test runs and reports it.
+nonisolated func keychainIsAvailable() async -> Bool {
+    let storage = KeychainStorageProvider(service: "test-\(UUID().uuidString)")
+    let key = StorageKey<Bool>(identifier: "probe")
+    do {
+        try await storage.set(true, for: key)
+        try await storage.remove(key)
+    } catch let error as StorageServiceError {
+        return !error.message.contains("\(errSecMissingEntitlement)")
+    } catch {}
+    return true
 }
 
 /// Changes that arrive on the main queue need a moment.

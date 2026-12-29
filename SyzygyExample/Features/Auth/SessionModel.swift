@@ -9,15 +9,12 @@ import SyzygyServices
 struct SignedInUser {
     let home: HomeModel
     let activity: ActivityModel
-
-    init(api: APIClient) {
-        home = HomeModel(api: api)
-        activity = ActivityModel(api: api)
-    }
+    let assistant: AssistantModel
 
     func stop() {
         home.stop()
         activity.stop()
+        assistant.stop()
     }
 }
 
@@ -30,7 +27,7 @@ final class SessionModel {
 
     private let provider: SyzygyAuthProvider
     private let navigator: Navigator
-    private let api: APIClient
+    private let makeUser: @MainActor () -> SignedInUser
     private let clearShowcase: () async -> Void
     @ObservationIgnored private var subscription: AnyCancellable?
     @ObservationIgnored private var clearing: Task<Void, Never>?
@@ -39,14 +36,17 @@ final class SessionModel {
         provider: SyzygyAuthProvider,
         repository: AuthRepository,
         navigator: Navigator,
-        api: APIClient,
+        assistant: AssistantConfiguration,
+        makeUser: @escaping @MainActor () -> SignedInUser,
         clearShowcase: @escaping () async -> Void
     ) {
         self.provider = provider
         self.repository = repository
         self.navigator = navigator
-        self.api = api
+        self.makeUser = makeUser
         self.clearShowcase = clearShowcase
+        // What was said to one provider is not sent to the next.
+        assistant.onProviderChange = { [weak self] in self?.user?.assistant.clear() }
     }
 
     /// Restores the stored session, then follows every change of the auth state.
@@ -83,7 +83,7 @@ final class SessionModel {
     private func update() {
         let isSignedIn = provider.state != .unauthenticated
         if isSignedIn, user == nil {
-            user = SignedInUser(api: api)
+            user = makeUser()
         } else if !isSignedIn, let old = user {
             old.stop()
             user = nil

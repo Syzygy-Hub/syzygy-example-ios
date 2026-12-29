@@ -102,6 +102,33 @@ struct DemoModeTests {
         #expect(app.server.requests.isEmpty)
     }
 
+    @Test func aFailedSaveKeepsDemoModeOnButSignsOut() async throws {
+        let app = try await TestApp()
+        app.preferences = AppPreferences(storage: BrokenStorage())
+        let runtime = await app.launch()
+        try await runtime.signIn()
+
+        await runtime.setDemoMode(false)
+
+        #expect(runtime.switchFailed)
+        #expect(runtime.running?.mode == .demo)
+        #expect(!runtime.isSignedIn)
+        #expect(await app.token(in: app.demoStorage) == nil)
+    }
+
+    @Test func aFailedSaveKeepsDemoModeOffAndTheRealSession() async throws {
+        let app = try await TestApp(demoMode: false, server: ScriptedServer(["/auth/login": .tokens()]))
+        app.preferences = AppPreferences(storage: OffThenBrokenStorage())
+        let runtime = await app.launch()
+        try await runtime.signIn()
+
+        await runtime.setDemoMode(true)
+
+        #expect(runtime.switchFailed)
+        #expect(runtime.running?.mode == .live(baseURL: try #require(URL(string: liveConfig.apiBaseURL))))
+        #expect(runtime.isSignedIn)
+    }
+
     @Test func aRealSessionIsKeptWhileDemoModeIsOn() async throws {
         let app = try await TestApp(demoMode: false, server: ScriptedServer(["/auth/login": .tokens()]))
         let runtime = await app.launch()
@@ -142,10 +169,32 @@ struct DemoModeTests {
         await #expect(throws: AuthError.invalidCredentials) { try await runtime.signIn() }
     }
 
-    @Test func demoAndRealTokensUseSeparateStorage() {
-        let demo = AppDependencies.secureStorageName(for: .demo)
-        #expect(demo.hasSuffix(".demo"))
-        #expect(demo != AppDependencies.secureStorageName(for: .unconfigured))
+    @Test func turningOnRemovesALeftoverDemoSession() async throws {
+        let app = try await TestApp()
+        try await app.launch().signIn()
+        let leftover = try #require(await app.token(in: app.demoStorage))
+        let runtime = await app.launch()
+        await runtime.setDemoMode(false)
+        try await app.demoStorage.set(leftover, for: StorageKey(identifier: SyzygyAuthProvider.tokenStorageIdentifier))
+
+        await runtime.setDemoMode(true)
+
+        #expect(!runtime.isSignedIn)
+        #expect(await app.token(in: app.demoStorage) == nil)
+        #expect(await app.preferences.demoMode())
+    }
+
+    @Test(.enabled("The Keychain needs a signed build") { await keychainIsAvailable() })
+    func demoAndRealTokensUseSeparateKeychainItems() async throws {
+        let key = StorageKey<String>(identifier: "test-\(UUID().uuidString)")
+        var stores: [any StorageProvider] = []
+        for demoMode in [true, false] {
+            let container = await AppDependencies.makeContainer(options: AppDependencies.Options(demoMode: demoMode))
+            stores.append(try await container.resolve((any StorageProvider).self))
+        }
+        try await stores[0].set("demo", for: key)
+        #expect(try await stores[1].get(key) == nil)
+        try await stores[0].remove(key)
     }
 
     @Test(arguments: Appearance.allCases)
@@ -160,4 +209,16 @@ struct DemoModeTests {
 
         #expect(await app.launch().appearance == choice)
     }
+}
+
+/// Demo mode is saved as off, and nothing more can be saved.
+nonisolated private struct OffThenBrokenStorage: StorageProvider {
+    private let broken = BrokenStorage()
+
+    func get<T: Codable & Sendable>(_ key: StorageKey<T>) async throws -> T? { false as? T ?? key.defaultValue }
+    func set<T: Codable & Sendable>(_ value: T, for key: StorageKey<T>) async throws {
+        try await broken.set(value, for: key)
+    }
+    func remove<T: Codable & Sendable>(_ key: StorageKey<T>) async throws { try await broken.remove(key) }
+    func clear() async throws { try await broken.clear() }
 }

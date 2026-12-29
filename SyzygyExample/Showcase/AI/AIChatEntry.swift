@@ -99,13 +99,14 @@ final class ChatShowcase {
 }
 
 struct AIChatEntry: View {
-    @Bindable var demo: ChatShowcase
+    @Environment(\.colorScheme) private var appScheme
+    @State private var demo = ChatShowcase()
 
     var body: some View {
         ShowcaseEntry(
             title: "Chat: FakeLLMProvider",
             detail: "Streams a demo reply with no key or network. \"dark mode\" or \"light mode\" "
-                + "changes this page's theme through a tool call."
+                + "changes the theme of the chat panel through a tool call."
         ) {
             TextField("Message", text: $demo.input)
                 .onSubmit(demo.send)
@@ -115,10 +116,31 @@ struct AIChatEntry: View {
                 Button("Stop", action: demo.stop).disabled(!demo.isStreaming)
             }
             .buttonStyle(.borderless)
+            ChatPanel(demo: demo)
+                .environment(\.colorScheme, demo.theme?.colorScheme ?? appScheme)
+                .transformEnvironment(\.syzygyTheme) { theme in
+                    if let chosen = demo.theme { theme = chosen.theme }
+                }
+        }
+    }
+}
+
+private struct ChatPanel: View {
+    @Environment(\.syzygyTheme) private var theme
+    let demo: ChatShowcase
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.sm) {
             ForEach(demo.lines) { line in
                 Text("\(line.speaker): \(line.text)")
             }
-            Text("Page theme: \(demo.theme?.rawValue ?? "as the device")")
+            Text("Panel theme: \(demo.theme?.rawValue ?? "as the app")")
         }
+        .font(theme.typography.body)
+        .foregroundStyle(theme.colors.textPrimary)
+        .padding(theme.spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.colors.background)
+        .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
     }
 }

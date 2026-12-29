@@ -5,6 +5,7 @@ import syzygy_ui_ios
 struct SettingsView: View {
     @Environment(\.syzygyTheme) private var theme
     @Environment(AppRuntime.self) private var app
+    @Environment(Navigator.self) private var navigator
     let running: RunningApp
     @State private var isAskingToTurnOff = false
 
@@ -17,6 +18,11 @@ struct SettingsView: View {
                 SegmentedControl(options: Appearance.allCases, selection: appearance) { $0.title }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Appearance")
+                ListRow(
+                    title: "AI Settings", subtitle: running.assistant.choice.label, systemImage: "sparkles"
+                ) {
+                    navigator.open(.aiSettings)
+                }
                 SectionHeader("About")
                 ListRow(title: "Version", subtitle: version, systemImage: "info.circle")
                 ListRow(title: "Environment", subtitle: running.environment.rawValue.capitalized, systemImage: "hammer")

@@ -6,7 +6,9 @@ nonisolated enum AppRoute: Route, Hashable {
     /// "Home" when signed in, else "Sign in".
     case start
     case activity
+    case assistant
     case settings
+    case aiSettings
     case showcase
     case showcasePage(ShowcasePage)
 
@@ -14,7 +16,9 @@ nonisolated enum AppRoute: Route, Hashable {
         switch self {
         case .start: "start"
         case .activity: "activity"
+        case .assistant: "assistant"
         case .settings: "settings"
+        case .aiSettings: "settings/ai"
         case .showcase: "showcase"
         case .showcasePage(let page): "showcase/\(page.rawValue)"
         }

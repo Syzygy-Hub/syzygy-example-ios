@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 - Demo mode, on by default in debug and release builds: a backend inside the app, a badge on every screen, and a switch in Settings
 - Home greets the user from `GET /me`; Activity lists `GET /items` page by page
+- Assistant: a chat with a streamed reply, stop, retry, and a tool that changes the theme
+- AI Settings: Demo, OpenAI-style, Claude or Custom, with the key in the Keychain
 - Appearance (System, Light, Dark), kept across restarts
 - A showcase page for each library, beside the earlier cards
 - `showcase-coverage.json`, which lists the files shared with Base

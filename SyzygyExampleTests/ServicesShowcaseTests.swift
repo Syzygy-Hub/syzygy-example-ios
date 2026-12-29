@@ -73,7 +73,8 @@ struct ServicesShowcaseTests {
         #expect(demo.text == "Defaults: nothing\nKeychain: nothing")
     }
 
-    @Test func persistenceWorksWithTheRealStores() async {
+    @Test(.enabled("The Keychain needs a signed build") { await keychainIsAvailable() })
+    func persistenceWorksWithTheRealStores() async {
         let demo = PersistenceShowcase()
         await demo.save("real")
         await demo.read()

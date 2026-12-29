@@ -21,6 +21,7 @@ struct HomeView: View {
                     SecondaryButton("Retry", action: model.load)
                 }
                 ListRow(title: "Activity", systemImage: "clock") { navigator.open(.activity) }
+                ListRow(title: "Assistant", systemImage: "sparkles") { navigator.open(.assistant) }
                 ListRow(title: "Showcase", systemImage: "square.grid.2x2") { navigator.open(.showcase) }
                 ListRow(title: "Settings", systemImage: "gearshape") { navigator.open(.settings) }
             }

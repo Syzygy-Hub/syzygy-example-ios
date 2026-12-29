@@ -10,8 +10,8 @@ struct DemoBadge: View {
             .padding(.vertical, theme.spacing.xxs)
             .frame(maxWidth: .infinity)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .allowsHitTesting(false)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Demo mode is on")
+            .accessibilityAddTraits(.isStaticText)
     }
 }

@@ -8,31 +8,43 @@ import SyzygyServices
 /// Logging and configuration, storage and networking, auth, app machinery, AI, then the features.
 nonisolated enum AppDependencies {
 
+    /// What this app adds to Base's set-up. Tests replace parts of it.
+    struct Options: Sendable {
+        /// Answers every request inside the app, whatever server is configured.
+        var demoMode = false
+        var demoBackend = DemoBackend()
+        /// Plain storage, for settings.
+        var preferences = UserDefaultsStorageProvider()
+        /// Replaces the Keychain for the assistant's keys, for tests.
+        var keyStorage: (any StorageProvider)?
+        /// How the assistant reaches a real provider. Demo mode never uses it.
+        var aiTransport: any AITransport = URLSessionTransport()
+        /// What the assistant's theme tool calls.
+        var setAppearance: @MainActor @Sendable (Appearance) -> Void = { _ in }
+    }
+
     /// Registers everything. Await it before resolving.
     ///
     /// - Parameters:
-    ///   - demoMode: Answers every request inside the app, whatever `config` says.
-    ///   - preferences: Plain storage, for settings.
     ///   - storage: Replaces the Keychain, for tests.
     ///   - transport: Replaces the real network, for tests. Demo mode never uses it.
     static func makeContainer(
         config: AppConfig = .current,
         isDebugBuild: Bool = AppConfig.isDebugBuild,
-        demoMode: Bool = false,
-        preferences: UserDefaultsStorageProvider = UserDefaultsStorageProvider(),
+        options: Options = Options(),
         storage: (any StorageProvider)? = nil,
         transport: (any NetworkClientProtocol)? = nil
     ) async -> Container {
         let container = Container()
-        let mode = AppMode(demoMode: demoMode, config: config, isDebugBuild: isDebugBuild)
+        let mode = AppMode(demoMode: options.demoMode, config: config, isDebugBuild: isDebugBuild)
         await registerInfrastructure(in: container, config: config, isDebugBuild: isDebugBuild)
         await registerData(
-            in: container, mode: mode, preferences: preferences, storage: storage, transport: transport
+            in: container, mode: mode, options: options, storage: storage, transport: transport
         )
         await registerAuth(in: container, mode: mode)
         await registerAppServices(in: container)
         await registerAI(in: container)
-        await registerFeatures(in: container, mode: mode)
+        await registerFeatures(in: container, mode: mode, options: options)
         await start(container)
         return container
     }
@@ -75,20 +87,20 @@ nonisolated enum AppDependencies {
     private static func registerData(
         in container: Container,
         mode: AppMode,
-        preferences: UserDefaultsStorageProvider,
+        options: Options,
         storage: (any StorageProvider)?,
         transport: (any NetworkClientProtocol)?
     ) async {
         // Secure storage, for tokens and secrets.
         await container.register((any StorageProvider).self, lifetime: .singleton) { _ in
-            storage ?? KeychainStorageProvider(service: secureStorageName(for: mode))
+            storage ?? KeychainStorageProvider(service: secureStorageName(mode == .demo ? "demo" : "session"))
         }
         // Plain storage, for preferences.
         await container.register(UserDefaultsStorageProvider.self, lifetime: .singleton) { _ in
-            preferences
+            options.preferences
         }
         await container.register((any NetworkClientProtocol).self, lifetime: .singleton) { resolver in
-            if mode == .demo { return DemoBackend() }
+            if mode == .demo { return options.demoBackend }
             if let transport { return transport }
             return URLSessionNetworkClient(logger: try await resolver.resolve(Logger.self))
         }
@@ -97,9 +109,10 @@ nonisolated enum AppDependencies {
         }
     }
 
-    /// Demo tokens and real tokens are kept apart, so neither mode can use the other's session.
-    static func secureStorageName(for mode: AppMode) -> String {
-        "\(Bundle.main.bundleIdentifier ?? "app").\(mode == .demo ? "demo" : "session")"
+    /// Demo tokens, real tokens and the assistant's keys are kept apart, so that clearing one
+    /// leaves the others.
+    private static func secureStorageName(_ purpose: String) -> String {
+        "\(Bundle.main.bundleIdentifier ?? "app").\(purpose)"
     }
 
     private static func registerAuth(in container: Container, mode: AppMode) async {
@@ -148,7 +161,21 @@ nonisolated enum AppDependencies {
         }
     }
 
-    private static func registerFeatures(in container: Container, mode: AppMode) async {
+    private static func registerFeatures(in container: Container, mode: AppMode, options: Options) async {
+        await container.register(AssistantConfiguration.self, lifetime: .singleton) { resolver in
+            let store = AISettingsStore(
+                plain: options.preferences,
+                secure: options.keyStorage ?? KeychainStorageProvider(service: secureStorageName("ai"))
+            )
+            let configuration = await AssistantConfiguration(
+                isDemoMode: mode == .demo,
+                store: store,
+                demoProvider: try await resolver.resolve((any LLMProvider).self),
+                transport: options.aiTransport
+            )
+            await configuration.load()
+            return configuration
+        }
         await container.register(APIClient.self, lifetime: .singleton) { resolver in
             APIClient(mode: mode, network: try await resolver.resolve(AuthenticatedNetworkClient.self))
         }
@@ -161,11 +188,20 @@ nonisolated enum AppDependencies {
             )
         }
         await container.register(SessionModel.self, lifetime: .singleton) { resolver in
-            await SessionModel(
+            let api = try await resolver.resolve(APIClient.self)
+            let assistant = try await resolver.resolve(AssistantConfiguration.self)
+            return await SessionModel(
                 provider: try await resolver.resolve(SyzygyAuthProvider.self),
                 repository: try await resolver.resolve(AuthRepository.self),
                 navigator: try await resolver.resolve(Navigator.self),
-                api: try await resolver.resolve(APIClient.self),
+                assistant: assistant,
+                makeUser: { @MainActor in
+                    SignedInUser(
+                        home: HomeModel(api: api),
+                        activity: ActivityModel(api: api),
+                        assistant: AssistantModel(configuration: assistant, setAppearance: options.setAppearance)
+                    )
+                },
                 clearShowcase: { await ShowcaseStorage.clear() }
             )
         }

@@ -18,6 +18,9 @@ struct RootView: View {
         .tint(theme.colors.primary)
         .preferredColorScheme(app.appearance.colorScheme)
         .environment(app)
+        .alert("Demo mode could not be changed. Please try again.", isPresented: Binding(
+            get: { app.running != nil && app.switchFailed }, set: { app.switchFailed = $0 }
+        )) {}
         .task { await app.start() }
     }
 
@@ -51,7 +54,12 @@ struct RootView: View {
                 if let user = running.session.user {
                     ActivityView(model: user.activity)
                 }
+            case .assistant:
+                if let user = running.session.user {
+                    AssistantView(model: user.assistant, configuration: running.assistant)
+                }
             case .settings: SettingsView(running: running)
+            case .aiSettings: AISettingsView(configuration: running.assistant)
             case .showcase: ShowcaseView()
             case .showcasePage(let page): page.screen
             }
