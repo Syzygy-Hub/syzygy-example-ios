@@ -119,12 +119,34 @@ struct StreamingCard: View {
 }
 
 struct ThemeCard: View {
-    @Environment(ThemeSettings.self) private var settings
+    @Environment(\.colorScheme) private var appScheme
+    @State private var choice = ThemeChoice.system
 
     var body: some View {
-        @Bindable var settings = settings
-        DemoCard(title: "Theme", detail: "System, light, dark, or a custom light and dark pair") {
-            SegmentedControl(options: ThemeChoice.allCases, selection: $settings.choice) { $0.rawValue }
+        DemoCard(title: "Theme", detail: "A panel in system, light, dark, or a custom light and dark pair") {
+            SegmentedControl(options: ThemeChoice.allCases, selection: $choice) { $0.rawValue }
+            SyzygyThemeProvider(theme: choice.theme, lightTheme: choice.lightTheme, darkTheme: choice.darkTheme) { _ in
+                ThemePreview(name: choice.rawValue)
+            }
+            .environment(\.colorScheme, choice.colorScheme ?? appScheme)
         }
+    }
+}
+
+private struct ThemePreview: View {
+    @Environment(\.syzygyTheme) private var theme
+    let name: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.sm) {
+            Badge(name, style: .primary)
+            Text("Text, badge and notice take their colours from this theme.")
+                .font(theme.typography.body)
+                .foregroundStyle(theme.colors.textPrimary)
+            InlineAlert(message: "Notice", variant: .info)
+        }
+        .padding(theme.spacing.md)
+        .background(theme.colors.background)
+        .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
     }
 }

@@ -4,6 +4,21 @@ All notable changes to `syzygy-example-ios` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.5.7] - 2026-12-30
+
+### Added
+- Demo mode, on by default in debug and release builds: a backend inside the app, a badge on every screen, and a switch in Settings
+- Home greets the user from `GET /me`; Activity lists `GET /items` page by page
+- Appearance (System, Light, Dark), kept across restarts
+- A showcase page for each library, beside the earlier cards
+- `showcase-coverage.json`, which lists the files shared with Base
+
+### Changed
+- **Breaking:** the app starts from the Base 3.5.7 skeleton; the Features screen is now Showcase > Together
+- **Breaking:** the demo account works in release builds too, and only while Demo mode is on
+- Release builds accept only an `https` server address
+- The Theme card changes its own preview panel; the look of the app is set in Settings
+
 ## [3.5.0] - 2026-12-26
 
 The app is now the Syzygy Base 3.5.0 app plus a Features screen.

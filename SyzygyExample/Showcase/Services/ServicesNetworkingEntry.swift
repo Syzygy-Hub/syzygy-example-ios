@@ -17,7 +17,7 @@ final class NetworkingShowcase {
     func get(_ path: String) async {
         do {
             let response = try await client.execute(NetworkRequest(url: server.url(path), method: .get))
-            text = "\(response.statusCode): \(String(decoding: response.data, as: UTF8.self))"
+            text = "\(response.statusCode): \(String(bytes: response.data, encoding: .utf8) ?? "")"
         } catch let error as NetworkServiceError {
             text = "Failed: \(error.message) (\(error.code.rawValue))"
         } catch {

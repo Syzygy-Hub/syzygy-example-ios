@@ -9,8 +9,8 @@ final class FileShowcase {
     private let url: URL
 
     init() {
-        url = files.temporaryDirectory
-            .appendingPathComponent("showcase-\(UUID().uuidString)")
+        url = ShowcaseStorage.files
+            .appendingPathComponent(UUID().uuidString)
             .appendingPathComponent("note.txt")
     }
 
@@ -29,7 +29,7 @@ final class FileShowcase {
     private func run(_ work: () throws -> Void) {
         do {
             try work()
-            text = files.exists(at: url) ? String(decoding: try files.read(from: url), as: UTF8.self) : "No file"
+            text = files.exists(at: url) ? String(bytes: try files.read(from: url), encoding: .utf8) ?? "" : "No file"
         } catch {
             text = "Failed: \(error.localizedDescription)"
         }

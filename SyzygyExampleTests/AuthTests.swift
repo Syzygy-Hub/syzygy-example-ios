@@ -5,144 +5,146 @@ import SyzygyServices
 import Testing
 @testable import SyzygyExample
 
+/// Signing in to a real server, with Demo mode off.
 @MainActor
 struct AuthTests {
 
     @Test func successSignsIn() async throws {
-        let storage = MemoryStorage()
-        let server = StubServer(["/auth/login": .tokens()])
-        let app = try await Launch(storage: storage, server: server)
-        #expect(app.session.phase == .signedOut)
+        let server = ScriptedServer(["/auth/login": .tokens()])
+        let app = try await TestApp(demoMode: false, server: server)
+        let runtime = await app.launch()
+        #expect(!runtime.isSignedIn)
 
-        try await app.repository.login(email: "a@b.co", password: "secret")
+        try await runtime.signIn(email: "a@b.co", password: "secret")
 
-        #expect(await app.reaches(.signedIn))
-        #expect(await !storage.isEmpty)
+        #expect(runtime.isSignedIn)
+        #expect(await app.token(in: app.realStorage)?.accessToken == "a1")
         let request = try #require(server.requests.first)
         #expect(request.url == "https://api.example.test/auth/login")
-        let body = try #require(request.body)
-        let json = try JSONSerialization.jsonObject(with: body) as? [String: String]
-        #expect(json == ["email": "a@b.co", "password": "secret"])
+        let body = try JSONDecoder().decode([String: String].self, from: try #require(request.body))
+        #expect(body == ["email": "a@b.co", "password": "secret"])
     }
 
     @Test(arguments: [
-        (StubServer.Reply.status(401), AuthError.invalidCredentials),
+        (ScriptedServer.Reply.status(401), AuthError.invalidCredentials),
         (.status(500), .server),
         (.offline, .offline)
     ])
-    func failuresAreReported(reply: StubServer.Reply, expected: AuthError) async throws {
-        let app = try await Launch(storage: MemoryStorage(), server: StubServer(["/auth/login": reply]))
-        await #expect(throws: expected) {
-            try await app.repository.login(email: "a@b.co", password: "nope")
-        }
-        #expect(app.session.phase == .signedOut)
+    func failuresAreReported(reply: ScriptedServer.Reply, expected: AuthError) async throws {
+        let app = try await TestApp(demoMode: false, server: ScriptedServer(["/auth/login": reply]))
+        let runtime = await app.launch()
+        let model = LoginViewModel(repository: try #require(runtime.session).repository)
+        model.email = " a@b.co "
+        model.password = "nope"
+
+        await model.login()
+
+        #expect(model.error == expected)
+        #expect(!model.isLoading)
+        #expect(!runtime.isSignedIn)
     }
 
     @Test func sessionIsRestoredAtLaunch() async throws {
-        let storage = MemoryStorage()
-        let server = StubServer(["/auth/login": .tokens()])
-        let first = try await Launch(storage: storage, server: server)
-        try await first.repository.login(email: "a@b.co", password: "secret")
+        let app = try await TestApp(demoMode: false, server: ScriptedServer(["/auth/login": .tokens()]))
+        try await app.launch().signIn()
 
-        let second = try await Launch(storage: storage, server: server)
-
-        #expect(second.session.phase == .signedIn)
+        #expect(await app.launch().isSignedIn)
     }
 
     @Test func rejectedRefreshAtLaunchSignsOut() async throws {
-        let storage = MemoryStorage()
-        let server = StubServer(["/auth/login": .tokens(expiresIn: -60), "/auth/refresh": .status(401)])
-        let first = try await Launch(storage: storage, server: server)
-        try await first.repository.login(email: "a@b.co", password: "secret")
+        let server = ScriptedServer(["/auth/login": .tokens(expiresIn: -60), "/auth/refresh": .status(401)])
+        let app = try await TestApp(demoMode: false, server: server)
+        try await app.launch().signIn()
 
-        let second = try await Launch(storage: storage, server: server)
+        let second = await app.launch()
 
-        #expect(await second.reaches(.signedOut))
+        #expect(await eventually { !second.isSignedIn })
     }
 
     @Test func rejectedRefreshDuringARequestSignsOut() async throws {
-        let server = StubServer([
-            "/auth/login": .tokens(),
-            "/auth/refresh": .status(401),
-            "/me": .status(401)
+        let server = ScriptedServer([
+            "/auth/login": .tokens(), "/auth/refresh": .status(401), "/me": .status(401)
         ])
-        let app = try await Launch(storage: MemoryStorage(), server: server)
-        try await app.repository.login(email: "a@b.co", password: "secret")
-        #expect(await app.reaches(.signedIn))
-        let client = try await app.container.resolve(AuthenticatedNetworkClient.self)
+        let runtime = try await TestApp(demoMode: false, server: server).launch()
+        try await runtime.signIn()
+        let home = try #require(runtime.session?.user).home
 
-        await #expect(throws: NetworkServiceError.self) {
-            try await client.execute(NetworkRequest(url: "https://api.example.test/me", method: .get))
-        }
+        home.start()
+        await home.wait()
 
-        #expect(await app.reaches(.signedOut))
+        #expect(await eventually { !runtime.isSignedIn })
+        #expect(home.profile.error?.code == .unauthenticated)
         let sent = server.requests.first { $0.url.hasSuffix("/me") }
         #expect(sent?.headers["Authorization"] == "Bearer a1")
     }
 
-    @Test(arguments: [StubServer.Reply.offline, .status(500), .status(503)])
-    func unrejectedRefreshFailureKeepsTheSession(reply: StubServer.Reply) async throws {
-        let server = StubServer(["/auth/login": .tokens(expiresIn: -60), "/auth/refresh": reply])
-        let storage = MemoryStorage()
-        let first = try await Launch(storage: storage, server: server)
-        try await first.repository.login(email: "a@b.co", password: "secret")
-        let second = try await Launch(storage: storage, server: server)
-        let provider = try await second.container.resolve(SyzygyAuthProvider.self)
+    @Test(arguments: [ScriptedServer.Reply.offline, .status(500), .status(503)])
+    func unrejectedRefreshFailureKeepsTheSession(reply: ScriptedServer.Reply) async throws {
+        let server = ScriptedServer(["/auth/login": .tokens(expiresIn: -60), "/auth/refresh": reply])
+        let app = try await TestApp(demoMode: false, server: server)
+        try await app.launch().signIn()
 
-        await #expect(throws: NetworkServiceError.self) {
-            try await provider.refresh()
-        }
+        let second = await app.launch()
+        let provider = try #require(try await second.running?.container.resolve(SyzygyAuthProvider.self))
+        await #expect(throws: NetworkServiceError.self) { try await provider.refresh() }
 
-        #expect(await second.reaches(.signedIn))
-        #expect(await !storage.isEmpty)
-        #expect(server.requests.contains { $0.url.hasSuffix("/auth/refresh") })
+        #expect(second.isSignedIn)
+        #expect(await app.token(in: app.realStorage) != nil)
     }
 
-    @Test func logoutWorksOffline() async throws {
-        let storage = MemoryStorage()
-        let server = StubServer(["/auth/login": .tokens(), "/auth/logout": .offline])
-        let app = try await Launch(storage: storage, server: server)
-        try await app.repository.login(email: "a@b.co", password: "secret")
-        #expect(await app.reaches(.signedIn))
+    @Test(arguments: [ScriptedServer.Reply.offline, .status(500)])
+    func signOutWorksWithoutTheServer(reply: ScriptedServer.Reply) async throws {
+        let server = ScriptedServer(["/auth/login": .tokens(), "/auth/logout": reply])
+        let app = try await TestApp(demoMode: false, server: server)
+        let runtime = await app.launch()
+        try await runtime.signIn()
 
-        await app.session.logout()
+        await runtime.session?.signOut()
 
-        #expect(await app.reaches(.signedOut))
-        #expect(await storage.isEmpty)
+        #expect(!runtime.isSignedIn)
+        #expect(await app.token(in: app.realStorage) == nil)
         #expect(server.requests.last?.headers["Authorization"] == "Bearer a1")
     }
 
-    @Test func demoAcceptsOnlyTheDemoAccount() async throws {
-        let app = try await Launch(config: .dev, storage: MemoryStorage(), server: nil)
-        #expect(app.repository.mode == .demo)
-        await #expect(throws: AuthError.invalidCredentials) {
-            try await app.repository.login(email: "demo@syzygy.dev", password: "wrong")
-        }
+    @Test func signOutClearsTheUserAndReturnsToTheFirstScreen() async throws {
+        let app = try await TestApp()
+        let runtime = await app.launch()
+        try await runtime.signIn()
+        let first = try #require(runtime.session?.user)
+        first.activity.start()
+        await first.activity.wait()
+        runtime.running?.navigator.open(.showcase)
+        runtime.running?.navigator.open(.showcasePage(.services))
+        runtime.setAppearance(.dark)
+        let note = StorageKey<String>(identifier: "showcase.note")
+        try await ShowcaseStorage.settings.set("mine", for: note)
 
-        try await app.repository.login(email: "demo@syzygy.dev", password: "demo1234")
+        await runtime.session?.signOut()
 
-        #expect(await app.reaches(.signedIn))
+        #expect(runtime.session?.user == nil)
+        #expect(runtime.running?.navigator.path == [])
+        #expect(try await ShowcaseStorage.settings.get(note) == nil)
+        #expect(runtime.appearance == .dark)
+        #expect(runtime.running?.mode == .demo)
+
+        try await runtime.signIn()
+        let second = try #require(runtime.session?.user)
+        #expect(second.activity !== first.activity)
+        #expect(second.activity.state.value == nil)
+        #expect(second.home.greeting == "Hello")
     }
 
-    @Test func releaseRefusesDemo() async throws {
-        let app = try await Launch(config: .prod, isDebugBuild: false, storage: MemoryStorage(), server: nil)
-        #expect(app.repository.mode == .unconfigured)
-
-        await #expect(throws: AuthError.notConfigured) {
-            try await app.repository.login(email: "demo@syzygy.dev", password: "demo1234")
-        }
-
-        #expect(app.session.phase == .signedOut)
-        #expect(AuthError.notConfigured.errorDescription == "API base URL not configured.")
-    }
-
-    @Test func modeResolution() throws {
-        #expect(AuthMode.resolve(apiBaseURL: "", isDebugBuild: true) == .demo)
-        #expect(AuthMode.resolve(apiBaseURL: "  ", isDebugBuild: false) == .unconfigured)
-        #expect(AuthMode.resolve(apiBaseURL: "not a url", isDebugBuild: true) == .unconfigured)
+    @Test func modeFollowsTheSwitchAndTheAddress() throws {
         let url = try #require(URL(string: "https://api.example.test/v1"))
-        let mode = AuthMode.resolve(apiBaseURL: url.absoluteString, isDebugBuild: false)
-        #expect(mode == .live(baseURL: url))
-        #expect(mode.url(for: "auth/login") == "https://api.example.test/v1/auth/login")
+        let config = AppConfig(environment: .production, apiBaseURL: url.absoluteString)
+        #expect(AppMode(demoMode: true, config: config) == .demo)
+        #expect(AppMode(demoMode: false, config: unconfigured) == .unconfigured)
+        let live = AppMode(demoMode: false, config: config, isDebugBuild: false)
+        #expect(live == .live(baseURL: url))
+        #expect(live.url(for: "auth/login") == "https://api.example.test/v1/auth/login")
+        #expect(live.url(for: "items", query: [URLQueryItem(name: "page", value: "2")])
+            == "https://api.example.test/v1/items?page=2")
+        #expect([AppMode.demo, live, .unconfigured].map(\.serverName)
+            == ["Demo", "https://api.example.test/v1", "Not configured"])
     }
 }

@@ -1,52 +1,60 @@
 import SwiftUI
-import SyzygyCore
 import syzygy_ui_ios
 
-/// Builds the dependencies, then lets the auth state choose the screen.
+/// The navigation shell: builds the dependencies, then shows the current route.
 struct RootView: View {
     @Environment(\.syzygyTheme) private var theme
-    @State private var session: SessionModel?
-    @State private var demos: FeatureDemos?
-    @State private var startupFailed = false
+    @State private var app = AppRuntime()
 
     var body: some View {
-        ZStack {
-            theme.colors.background.ignoresSafeArea()
+        VStack(spacing: 0) {
+            if app.running?.mode == .demo {
+                DemoBadge()
+            }
             content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background(theme.colors.background.ignoresSafeArea())
         .tint(theme.colors.primary)
-        .task { await start() }
+        .preferredColorScheme(app.appearance.colorScheme)
+        .environment(app)
+        .task { await app.start() }
     }
 
     @ViewBuilder private var content: some View {
-        if startupFailed {
+        if let running = app.running {
+            let navigator = running.navigator
+            NavigationStack(path: Binding(get: { navigator.path }, set: { navigator.show($0) })) {
+                screen(.start, in: running)
+                    .navigationDestination(for: AppRoute.self) { screen($0, in: running) }
+            }
+            .environment(navigator)
+        } else if app.startupFailed {
             InlineAlert(message: "The app could not start.", variant: .error)
                 .padding(theme.spacing.md)
-        } else if let session, let demos {
-            switch session.phase {
-            case .restoring:
-                LoadingView()
-            case .signedOut:
-                LoginView(repository: session.repository)
-            case .signedIn:
-                HomeView(session: session, demos: demos)
-            }
         } else {
             LoadingView()
         }
     }
 
-    private func start() async {
-        guard session == nil else { return }
-        do {
-            let container = await AppDependencies.makeContainer()
-            let model = try await container.resolve(SessionModel.self)
-            // Built before any screen needs it, so Features opens ready.
-            demos = FeatureDemos(eventBus: try await container.resolve(EventBus.self))
-            session = model
-            await model.start()
-        } catch {
-            startupFailed = true
+    private func screen(_ route: AppRoute, in running: RunningApp) -> some View {
+        ZStack {
+            theme.colors.background.ignoresSafeArea()
+            switch route {
+            case .start:
+                if let user = running.session.user {
+                    HomeView(model: user.home)
+                } else {
+                    LoginView(repository: running.session.repository)
+                }
+            case .activity:
+                if let user = running.session.user {
+                    ActivityView(model: user.activity)
+                }
+            case .settings: SettingsView(running: running)
+            case .showcase: ShowcaseView()
+            case .showcasePage(let page): page.screen
+            }
         }
     }
 }

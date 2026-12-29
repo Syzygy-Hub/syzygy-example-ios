@@ -11,10 +11,8 @@ final class PersistenceShowcase {
     private let secure: any StorageProvider
 
     init(
-        settings: any StorageProvider = UserDefaultsStorageProvider(
-            defaults: UserDefaults(suiteName: "showcase.services") ?? .standard
-        ),
-        secure: any StorageProvider = KeychainStorageProvider(service: "dev.syzygy.example.showcase")
+        settings: any StorageProvider = ShowcaseStorage.settings,
+        secure: any StorageProvider = ShowcaseStorage.secure
     ) {
         self.settings = settings
         self.secure = secure

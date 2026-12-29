@@ -86,7 +86,7 @@ private struct DateFormattingEntry: View {
         ) {
             Stepper("\(minutesAgo) minutes ago", value: $minutesAgo, in: 0...100_000, step: 30)
             ForEach(SyzygyDateStyle.allCases, id: \.self) { style in
-                LabeledContent("\(style)", value: text(style))
+                LabeledContent(String(describing: style), value: text(style))
             }
         }
     }

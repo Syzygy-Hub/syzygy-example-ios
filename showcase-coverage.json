@@ -1,0 +1,22 @@
+{
+  "sharedWithBase": [
+    ".gitignore",
+    ".swiftlint.yml",
+    "LICENSE",
+    "Config/Info.plist",
+    "SyzygyExample.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+    "SyzygyExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+    "SyzygyExample/SyzygyExampleApp.swift",
+    "SyzygyExample/App/AppConfig.swift",
+    "SyzygyExample/App/CrashReporting.swift",
+    "SyzygyExample/App/LoggerAnalytics.swift",
+    "SyzygyExample/Assets.xcassets/Contents.json",
+    "SyzygyExample/Assets.xcassets/AccentColor.colorset/Contents.json",
+    "SyzygyExample/Assets.xcassets/AppIcon.appiconset/Contents.json",
+    "SyzygyExample/Assets.xcassets/LaunchBackground.colorset/Contents.json",
+    "SyzygyExampleTests/DIGraphTests.swift",
+    "SyzygyExampleTests/ShellTests.swift",
+    "SyzygyExampleTests/TestSupport.swift"
+  ],
+  "notShown": []
+}

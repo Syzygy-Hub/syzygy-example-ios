@@ -1,10 +1,10 @@
 import SwiftUI
 import syzygy_ui_ios
 
-/// One card per library feature. Everything works offline, with no keys.
-struct FeaturesView: View {
+/// Cards that use several libraries together. Everything works offline, with no keys.
+struct TogetherView: View {
     @Environment(\.syzygyTheme) private var theme
-    let demos: FeatureDemos
+    @State private var demos = TogetherDemos()
 
     var body: some View {
         ScrollView {
@@ -18,8 +18,7 @@ struct FeaturesView: View {
             }
             .padding(theme.spacing.md)
         }
-        .background(theme.colors.background.ignoresSafeArea())
-        .navigationTitle("Features")
+        .navigationTitle("Together")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -1,27 +1,14 @@
-import Foundation
 import SwiftUI
 import syzygy_ui_ios
 
 @main
 struct SyzygyExampleApp: App {
-    @State private var themeSettings = ThemeSettings()
-
     var body: some Scene {
         WindowGroup {
-            // Follows the system light/dark appearance until another choice is made on Features.
-            SyzygyThemeProvider(
-                theme: themeSettings.choice.theme,
-                lightTheme: themeSettings.choice.lightTheme,
-                darkTheme: themeSettings.choice.darkTheme
-            ) { _ in
-                root
-                    .environment(themeSettings)
-                    .preferredColorScheme(themeSettings.choice.colorScheme)
+            // The default theme follows the system light/dark appearance.
+            SyzygyThemeProvider { _ in
+                RootView()
             }
         }
-    }
-
-    @ViewBuilder private var root: some View {
-        RootView()
     }
 }

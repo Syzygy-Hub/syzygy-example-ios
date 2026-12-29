@@ -5,13 +5,13 @@ import SyzygyServices
 /// Signs in and out against the auth endpoints and hands the tokens to `SyzygyAuthProvider`.
 nonisolated final class AuthRepository: Sendable {
 
-    let mode: AuthMode
+    let mode: AppMode
     private let provider: SyzygyAuthProvider
     private let network: any NetworkClientProtocol
     private let crashReporter: any CrashReporter
 
     init(
-        mode: AuthMode,
+        mode: AppMode,
         provider: SyzygyAuthProvider,
         network: any NetworkClientProtocol,
         crashReporter: any CrashReporter
