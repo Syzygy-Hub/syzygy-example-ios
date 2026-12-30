@@ -117,8 +117,10 @@ nonisolated enum AppDependencies {
 
     private static func registerAuth(in container: Container, mode: AppMode) async {
         await container.register(SyzygyAuthProvider.self, lifetime: .singleton) { resolver in
-            // Without a base URL there is no endpoint, so tokens are never refreshed.
-            let refresh = mode.url(for: "auth/refresh").map { TokenRefreshConfig(endpoint: $0) }
+            // Without an https base URL there is no endpoint, so tokens are never refreshed.
+            let refresh = mode.baseURL?.isHTTPS == true
+                ? mode.url(for: "auth/refresh").map { TokenRefreshConfig(endpoint: $0) }
+                : nil
             return SyzygyAuthProvider(
                 storage: try await resolver.resolve((any StorageProvider).self),
                 refreshConfig: refresh,

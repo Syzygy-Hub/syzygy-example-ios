@@ -5,6 +5,7 @@ struct LoginView: View {
     @Environment(\.syzygyTheme) private var theme
     @Environment(Navigator.self) private var navigator
     @State private var viewModel: LoginViewModel
+    @FocusState private var isEditing: Bool
 
     init(repository: AuthRepository) {
         _viewModel = State(initialValue: LoginViewModel(repository: repository))
@@ -19,11 +20,13 @@ struct LoginView: View {
                     .padding(.vertical, theme.spacing.lg)
                     .accessibilityHidden(true)
                 TextInput(label: "Email", text: $viewModel.email, placeholder: "you@example.com")
+                    .focused($isEditing)
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 SecureInput(label: "Password", text: $viewModel.password)
+                    .focused($isEditing)
                     .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -49,6 +52,8 @@ struct LoginView: View {
     }
 
     private func submit() {
+        // Closes the keyboard, which could cover an error.
+        isEditing = false
         Task { await viewModel.login() }
     }
 }

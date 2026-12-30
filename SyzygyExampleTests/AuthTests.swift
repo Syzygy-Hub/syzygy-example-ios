@@ -106,6 +106,19 @@ struct AuthTests {
         #expect(server.requests.last?.headers["Authorization"] == "Bearer a1")
     }
 
+    @Test func signOutOverHTTPDoesNotSendTheToken() async throws {
+        let server = ScriptedServer(["/auth/login": .tokens(), "/auth/logout": .status(200)])
+        let config = AppConfig(environment: .debug, apiBaseURL: "http://localhost:8080")
+        let runtime = try await TestApp(config: config, demoMode: false, server: server).launch()
+        try await runtime.signIn()
+
+        await runtime.session?.signOut()
+
+        let request = try #require(server.requests.last)
+        #expect(request.url == "http://localhost:8080/auth/logout")
+        #expect(request.headers.isEmpty)
+    }
+
     @Test func signOutClearsTheUserAndReturnsToTheFirstScreen() async throws {
         let app = try await TestApp()
         let runtime = await app.launch()

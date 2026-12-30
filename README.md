@@ -107,7 +107,7 @@ Set `apiBaseURL` in `SyzygyExample/App/AppConfig.swift` (`dev` for Debug builds,
 | `GET /me` | `{"name","email"}` |
 | `GET /items?page=1&page_size=20` | `{"items":[{"id","title","created_at"}],"page","page_size","total"}`, newest first |
 
-`/me` and `/items` get `Authorization: Bearer <access token>` over `https`. `id` is a string and `created_at` is ISO 8601, for example `2026-12-30T10:00:00Z`.
+`/me` and `/items` get `Authorization: Bearer <access token>` over `https`. `id` is a string and `created_at` is ISO 8601, for example `2026-12-30T10:00:00Z`. With an `http` address in a debug build, tokens are never sent: there is no refresh, `/me` and `/items` get no token, and signing out sends none.
 
 ## Release
 
