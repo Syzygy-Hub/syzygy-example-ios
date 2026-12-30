@@ -38,7 +38,7 @@ struct UILoadStateEntry: ShowcaseItem {
     @State private var demo = LoadStateShowcase()
 
     var content: some View {
-        SegmentedControl(options: LoadStateShowcase.Choice.allCases, selection: $demo.choice) { $0.rawValue }
+        ChoicePicker("State", options: LoadStateShowcase.Choice.allCases, selection: $demo.choice) { $0.rawValue }
         LoadStateView(demo.state, retry: demo.retry) { value in
             ResultText(value)
         }

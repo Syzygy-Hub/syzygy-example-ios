@@ -43,7 +43,7 @@ struct UILayoutEntry: ShowcaseItem {
         .frame(height: 100)
         LabeledDivider("SafeAreaWrapper")
         SafeAreaWrapper(edges: [.leading, .trailing]) {
-            Text("Keeps clear of the sides only")
+            Text("Clear of the sides")
                 .foregroundStyle(theme.colors.textPrimary)
         }
         .frame(height: 60)

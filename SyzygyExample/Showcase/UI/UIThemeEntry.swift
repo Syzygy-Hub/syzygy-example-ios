@@ -39,7 +39,7 @@ struct UIThemeEntry: ShowcaseItem {
     @State private var choice = Choice.light
 
     var content: some View {
-        SegmentedControl(options: Choice.allCases, selection: $choice) { $0.rawValue }
+        ChoicePicker("Theme", options: Choice.allCases, selection: $choice) { $0.rawValue }
         ResultText("Theme: \(choice.rawValue), library \(SyzygyUI.version)")
         ThemePanel()
             .syzygyTheme(choice.theme)

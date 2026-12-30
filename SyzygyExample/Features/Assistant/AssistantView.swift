@@ -4,20 +4,21 @@ import syzygy_ui_ios
 
 struct AssistantView: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.verticalSizeClass) private var height
     @Bindable var model: AssistantModel
     let configuration: AssistantConfiguration
 
+    /// In landscape the keyboard leaves room for the input only, so the rest scrolls.
+    private var isLow: Bool { height == .compact }
+
     var body: some View {
         VStack(spacing: theme.spacing.sm) {
-            Text(configuration.choice.label)
-                .font(theme.typography.footnote)
-                .foregroundStyle(theme.colors.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if !isLow { providerInUse }
             conversation
             inputBar
         }
         .padding(.horizontal, theme.spacing.md)
-        .padding(.bottom, theme.spacing.sm)
+        .padding(.bottom, isLow ? 0 : theme.spacing.sm)
         .navigationTitle("Assistant")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -27,10 +28,18 @@ struct AssistantView: View {
         .onDisappear(perform: model.stop)
     }
 
+    private var providerInUse: some View {
+        Text(configuration.choice.label)
+            .font(theme.typography.footnote)
+            .foregroundStyle(theme.colors.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var conversation: some View {
         ScrollViewReader { reader in
             ScrollView {
                 LazyVStack(spacing: theme.spacing.sm) {
+                    if isLow { providerInUse }
                     if model.messages.isEmpty {
                         Text("Ask something, or try \"dark mode\".")
                             .font(theme.typography.body)

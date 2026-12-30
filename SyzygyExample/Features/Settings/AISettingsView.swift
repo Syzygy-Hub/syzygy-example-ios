@@ -4,6 +4,7 @@ import syzygy_ui_ios
 struct AISettingsView: View {
     @Environment(\.syzygyTheme) private var theme
     @State private var form: AISettingsForm
+    @FocusState private var isEditing: Bool
     private let configuration: AssistantConfiguration
 
     init(configuration: AssistantConfiguration) {
@@ -30,7 +31,11 @@ struct AISettingsView: View {
                 case .failed(let message): InlineAlert(message: message, variant: .error)
                 case nil: EmptyView()
                 }
-                PrimaryButton("Save") { Task { await form.save() } }
+                PrimaryButton("Save") {
+                    // Closes the keyboard, which would cover the result.
+                    isEditing = false
+                    Task { await form.save() }
+                }
             }
             .padding(theme.spacing.md)
         }
@@ -70,6 +75,7 @@ struct AISettingsView: View {
             SecureInput(label: "API key", text: $form.key)
                 .syzygyTheme(theme.with(strings: keyStrings))
         }
+        .focused($isEditing)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         if form.hasSavedKey {

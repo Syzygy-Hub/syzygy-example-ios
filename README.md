@@ -1,4 +1,4 @@
-[![iOS](https://img.shields.io/badge/iOS-Swift-7F77DD?style=flat)](https://developer.apple.com/ios/) [![Swift](https://img.shields.io/badge/Swift-6.0-1D9E75?logo=swift&logoColor=white&style=flat)](https://swift.org) [![CI](https://img.shields.io/github/actions/workflow/status/Syzygy-Hub/syzygy-example-ios/ci.yml?label=ci&style=flat)](https://github.com/Syzygy-Hub/syzygy-example-ios/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-3.5.7-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-example-ios/releases) [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
+[![iOS](https://img.shields.io/badge/iOS-Swift-7F77DD?style=flat)](https://developer.apple.com/ios/) [![Swift](https://img.shields.io/badge/Swift-6.2-1D9E75?logo=swift&logoColor=white&style=flat)](https://swift.org) [![CI](https://img.shields.io/github/actions/workflow/status/Syzygy-Hub/syzygy-example-ios/ci.yml?label=ci&style=flat)](https://github.com/Syzygy-Hub/syzygy-example-ios/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-3.5.7-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-example-ios/releases) [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Syzygy-Hub/.github/main/brand/assets/banners/syzygy-banner-dark-1200.png">
@@ -47,6 +47,7 @@ The assistant works without a key: it then uses the demo assistant, which runs o
 
 - While Demo mode is on, the demo assistant is always used, whatever is saved.
 - The key is kept in the Keychain, never shown or logged, and **Remove key** deletes it.
+- iOS keeps Keychain items after an app is deleted. Use **Remove key** (and **Sign out**) before you delete the app.
 - A key stored on a device can still be extracted. A production app should call its own server.
 - For another service, copy `SyzygyExample/Features/Assistant/CustomService.swift` and change the request and the two readers.
 

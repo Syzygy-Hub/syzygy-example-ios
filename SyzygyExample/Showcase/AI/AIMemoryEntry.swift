@@ -60,7 +60,7 @@ struct AIMemoryEntry: ShowcaseItem {
         SecondaryButton("Search") { Task { await demo.search() } }
         SecondaryButton("Count the default namespace") { Task { await demo.countDefault() } }
         SecondaryButton("Forget this namespace") { Task { await demo.forget() } }
-        SegmentedControl(options: ["home", "work"], selection: $demo.namespace) { $0.capitalized }
+        ChoicePicker("Namespace", options: ["home", "work"], selection: $demo.namespace) { $0.capitalized }
         ResultText(demo.text)
     }
 }

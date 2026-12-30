@@ -33,7 +33,7 @@ struct UIDatesEntry: ShowcaseItem {
     @State private var demo = DatesShowcase()
 
     var content: some View {
-        SegmentedControl(options: DatesShowcase.locales, selection: $demo.localeName) {
+        ChoicePicker("Locale", options: DatesShowcase.locales, selection: $demo.localeName) {
             ["en_US": "US", "en_GB": "UK", "hi_IN": "India"][$0] ?? $0
         }
         DatePickerField(label: "Date", date: $demo.date, formatter: demo.formatter, style: .medium)

@@ -183,7 +183,8 @@ struct ConnectivityPicker: View {
     @Binding var selection: ConnectivityState
 
     var body: some View {
-        SegmentedControl(
+        ChoicePicker(
+            "State",
             options: ["connected", "disconnected", "unknown"],
             selection: Binding(
                 get: { String(describing: selection) },

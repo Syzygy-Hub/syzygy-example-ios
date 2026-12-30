@@ -80,17 +80,25 @@ struct CounterCard: ShowcaseItem {
     static let detail = "Core: a StateStore counter."
 
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var demo = CounterDemo()
 
     var content: some View {
         Text("Count: \(demo.count)")
             .font(theme.typography.title)
             .foregroundStyle(theme.colors.textPrimary)
-        HStack(spacing: theme.spacing.sm) {
-            SecondaryButton("Minus") { demo.send(.decrement) }
-            SecondaryButton("Reset") { demo.send(.reset) }
-            PrimaryButton("Plus") { demo.send(.increment) }
+        // Below each other when the text is too large to fit side by side.
+        if textSize.isAccessibilitySize {
+            VStack(spacing: theme.spacing.sm) { buttons }
+        } else {
+            HStack(spacing: theme.spacing.sm) { buttons }
         }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        SecondaryButton("Minus") { demo.send(.decrement) }
+        SecondaryButton("Reset") { demo.send(.reset) }
+        PrimaryButton("Plus") { demo.send(.increment) }
     }
 }
 
@@ -133,7 +141,7 @@ struct ThemeCard: ShowcaseItem {
     @State private var choice = ThemeChoice.system
 
     var content: some View {
-        SegmentedControl(options: ThemeChoice.allCases, selection: $choice) { $0.rawValue }
+        ChoicePicker("Theme", options: ThemeChoice.allCases, selection: $choice) { $0.rawValue }
         SyzygyThemeProvider(theme: choice.theme, lightTheme: choice.lightTheme, darkTheme: choice.darkTheme) { _ in
             ThemePreview(name: choice.rawValue)
         }

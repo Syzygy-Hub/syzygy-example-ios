@@ -80,7 +80,7 @@ struct ConfigurationEntry: ShowcaseItem {
     @State private var environment = SyzygyEnvironment.debug
 
     var content: some View {
-        SegmentedControl(options: [.debug, .staging, .production], selection: $environment) {
+        ChoicePicker("Environment", options: [.debug, .staging, .production], selection: $environment) {
             $0.description.capitalized
         }
         let configuration = ShowcaseConfiguration(environment: environment)
