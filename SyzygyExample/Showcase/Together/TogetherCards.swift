@@ -141,7 +141,7 @@ struct ThemeCard: ShowcaseItem {
     @State private var choice = ThemeChoice.system
 
     var content: some View {
-        ChoicePicker("Theme", options: ThemeChoice.allCases, selection: $choice) { $0.rawValue }
+        SegmentedControl(options: ThemeChoice.allCases, selection: $choice) { $0.rawValue }
         SyzygyThemeProvider(theme: choice.theme, lightTheme: choice.lightTheme, darkTheme: choice.darkTheme) { _ in
             ThemePreview(name: choice.rawValue)
         }

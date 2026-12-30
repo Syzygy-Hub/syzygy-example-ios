@@ -43,30 +43,6 @@ struct ShowcaseScreen<Content: View>: View {
     }
 }
 
-/// A segmented control, or a dropdown when the text is too large for its segments.
-struct ChoicePicker<Option: Hashable>: View {
-    @Environment(\.dynamicTypeSize) private var textSize
-    private let label: String
-    private let options: [Option]
-    @Binding private var selection: Option
-    private let title: (Option) -> String
-
-    init(_ label: String, options: [Option], selection: Binding<Option>, title: @escaping (Option) -> String) {
-        self.label = label
-        self.options = options
-        _selection = selection
-        self.title = title
-    }
-
-    var body: some View {
-        if textSize.isAccessibilitySize {
-            Dropdown(label: label, selection: $selection, options: options, optionTitle: title)
-        } else {
-            SegmentedControl(options: options, selection: $selection, title: title)
-        }
-    }
-}
-
 /// What a control led to.
 struct ResultText: View {
     @Environment(\.syzygyTheme) private var theme

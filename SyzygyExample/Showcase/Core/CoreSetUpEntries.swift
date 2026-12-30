@@ -22,7 +22,7 @@ struct CoreConfigurationEntry: ShowcaseItem {
             config.set(Self.timeout, value: 10, for: .staging)
             read()
         }
-        ChoicePicker("Environment", options: [.debug, .staging, .production], selection: $environment) {
+        SegmentedControl(options: [.debug, .staging, .production], selection: $environment) {
             $0.description.capitalized
         }
         .onChange(of: environment) {
@@ -52,7 +52,7 @@ struct CoreContainerEntry: ShowcaseItem {
     var content: some View {
         SecondaryButton("Register and resolve") { Task { await resolve() } }
         SecondaryButton("Dispose, then resolve") { Task { await dispose() } }
-        ChoicePicker("Lifetime", options: [.singleton, .scoped, .transient], selection: $lifetime) {
+        SegmentedControl(options: [.singleton, .scoped, .transient], selection: $lifetime) {
             String(describing: $0).capitalized
         }
         ResultText(text)
