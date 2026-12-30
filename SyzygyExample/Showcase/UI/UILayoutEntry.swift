@@ -24,7 +24,6 @@ struct UILayoutEntry: ShowcaseItem {
             box("First")
             box("Second")
         }
-        .frame(height: 100)
         LabeledDivider("StickyHeader stays on top", alignment: .trailing)
         StickyHeader {
             Text("Header")

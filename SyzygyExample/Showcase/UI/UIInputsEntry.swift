@@ -96,7 +96,6 @@ private struct NumberInputs: View {
 
 private struct CodeInputs: View {
     @Environment(\.syzygyTheme) private var theme
-    @State private var isEnteringCode = false
     @State private var code = ""
     @State private var time = Date(timeIntervalSince1970: 1_800_000_000)
     @State private var date = Date(timeIntervalSince1970: 1_800_000_000)
@@ -104,12 +103,7 @@ private struct CodeInputs: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.md) {
             SectionHeader("Codes and times")
-            if isEnteringCode {
-                OTPInput(length: 6, code: $code)
-            } else {
-                // The input takes the keyboard as soon as it appears, so it waits to be asked for.
-                SecondaryButton("Show OTPInput") { isEnteringCode = true }
-            }
+            OTPInput(length: 6, code: $code)
             SecondaryButton("Paste \"12-34 56\"") { code = OneTimeCode.sanitize("12-34 56", length: 6) }
             TimePickerField(label: "TimePickerField", time: $time)
             DatePickerField(label: "DatePickerField", date: $date)

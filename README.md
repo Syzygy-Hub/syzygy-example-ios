@@ -97,7 +97,7 @@ The app starts from Base: the same folders, start-up order, crash reporting and 
 
 ## Connect your server
 
-Set `apiBaseURL` in `SyzygyExample/App/AppConfig.swift` (`dev` for Debug builds, `prod` for Release builds, which accept `https` only), then turn Demo mode off. The server answers:
+Set `apiBaseURL` in `SyzygyExample/App/AppConfig.swift` (`dev` for Debug builds, `prod` for Release builds), then turn Demo mode off. The address must be `https`; Debug builds also accept `http` to `localhost` or `127.0.0.1`. The server answers:
 
 | Request | Answer |
 |---|---|
@@ -107,7 +107,7 @@ Set `apiBaseURL` in `SyzygyExample/App/AppConfig.swift` (`dev` for Debug builds,
 | `GET /me` | `{"name","email"}` |
 | `GET /items?page=1&page_size=20` | `{"items":[{"id","title","created_at"}],"page","page_size","total"}`, newest first |
 
-`/me` and `/items` get `Authorization: Bearer <access token>` over `https`. `id` is a string and `created_at` is ISO 8601, for example `2026-12-30T10:00:00Z`. With an `http` address in a debug build, tokens are never sent: there is no refresh, `/me` and `/items` get no token, and signing out sends none.
+`/me` and `/items` get `Authorization: Bearer <access token>` over `https`. `id` is a string and `created_at` is ISO 8601, for example `2026-12-30T10:00:00Z`. With an `http` address, tokens are never sent: there is no refresh, `/me` and `/items` get no token, and signing out sends none.
 
 ## Release
 

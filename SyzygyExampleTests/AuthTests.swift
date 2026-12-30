@@ -119,6 +119,20 @@ struct AuthTests {
         #expect(request.headers.isEmpty)
     }
 
+    @Test func anHTTPServerElsewhereIsNeverContacted() async throws {
+        let server = ScriptedServer(["/auth/login": .tokens()])
+        let config = AppConfig(environment: .debug, apiBaseURL: "http://api.example.test")
+        let runtime = try await TestApp(config: config, demoMode: false, server: server).launch()
+        let session = try #require(runtime.session)
+
+        await #expect(throws: AuthError.notConfigured) {
+            try await session.repository.login(email: "a@b.co", password: "secret")
+        }
+        await session.signOut()
+
+        #expect(server.requests.isEmpty)
+    }
+
     @Test func signOutClearsTheUserAndReturnsToTheFirstScreen() async throws {
         let app = try await TestApp()
         let runtime = await app.launch()
