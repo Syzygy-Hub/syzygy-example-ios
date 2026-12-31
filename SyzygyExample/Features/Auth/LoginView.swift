@@ -3,7 +3,9 @@ import syzygy_ui_ios
 
 struct LoginView: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(Navigator.self) private var navigator
     @State private var viewModel: LoginViewModel
+    @FocusState private var isEditing: Bool
 
     init(repository: AuthRepository) {
         _viewModel = State(initialValue: LoginViewModel(repository: repository))
@@ -12,22 +14,30 @@ struct LoginView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: theme.spacing.md) {
-                header
-                modeNotice
+                Image(systemName: "lock.shield.fill")
+                    .font(theme.typography.largeTitle)
+                    .foregroundStyle(theme.colors.primary)
+                    .padding(.vertical, theme.spacing.lg)
+                    .accessibilityHidden(true)
                 TextInput(label: "Email", text: $viewModel.email, placeholder: "you@example.com")
+                    .focused($isEditing)
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 SecureInput(label: "Password", text: $viewModel.password)
+                    .focused($isEditing)
                     .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 if let message = viewModel.error?.errorDescription {
                     InlineAlert(message: message, variant: .error)
                 }
-                PrimaryButton("Sign In", isLoading: viewModel.isLoading, action: submit)
+                PrimaryButton("Sign in", isLoading: viewModel.isLoading, action: submit)
                     .disabled(!viewModel.isFormValid)
+                if viewModel.mode == .demo {
+                    SecondaryButton("Use the demo account", action: viewModel.fillInDemoAccount)
+                }
             }
             .padding(theme.spacing.lg)
             .frame(maxWidth: 480)
@@ -35,33 +45,15 @@ struct LoginView: View {
         }
         .onSubmit(submit)
         .scrollDismissesKeyboard(.interactively)
-    }
-
-    private var header: some View {
-        VStack(spacing: theme.spacing.sm) {
-            Image(systemName: "lock.shield.fill")
-                .font(theme.typography.largeTitle)
-                .foregroundStyle(theme.colors.primary)
-                .accessibilityHidden(true)
-            Text("Welcome Back")
-                .font(theme.typography.title)
-                .foregroundStyle(theme.colors.textPrimary)
-        }
-        .padding(.vertical, theme.spacing.xl)
-    }
-
-    @ViewBuilder private var modeNotice: some View {
-        switch viewModel.mode {
-        case .demo:
-            InlineAlert(message: "Demo mode", variant: .info)
-        case .unconfigured:
-            InlineAlert(message: AuthError.notConfigured.errorDescription ?? "", variant: .warning)
-        case .live:
-            EmptyView()
+        .navigationTitle("Sign in")
+        .toolbar {
+            Button("Settings") { navigator.open(.settings) }
         }
     }
 
     private func submit() {
+        // Closes the keyboard, which could cover an error.
+        isEditing = false
         Task { await viewModel.login() }
     }
 }

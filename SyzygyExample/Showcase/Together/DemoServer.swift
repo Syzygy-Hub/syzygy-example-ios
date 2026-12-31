@@ -1,6 +1,6 @@
 import Foundation
 
-/// A fake server inside the app for the Features screen. Nothing leaves the device:
+/// A fake server inside the app for the showcase. Nothing leaves the device:
 /// every request of its `session` is answered by `DemoURLProtocol`.
 nonisolated final class DemoServer: @unchecked Sendable {
     struct Reply: Sendable {
@@ -10,7 +10,7 @@ nonisolated final class DemoServer: @unchecked Sendable {
     }
 
     /// Unique per server, under a reserved domain.
-    let host = "\(UUID().uuidString.lowercased()).features.invalid"
+    let host = "\(UUID().uuidString.lowercased()).showcase.invalid"
 
     private let lock = NSLock()
     private var reportAttempts = 0

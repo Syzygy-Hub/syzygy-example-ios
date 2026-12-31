@@ -4,18 +4,18 @@ platform: ios
 language: swift
 package_manager: spm
 license: MIT
-version: 3.5.0
-syzygy_foundation: ">=3.5.0"
-description: "Reference iOS app that composes the Syzygy layers with SwiftUI, real sign-in and a Features screen"
+version: 3.5.7
+syzygy_foundation: ">=3.5.7"
+description: "Reference iOS app that composes the Syzygy layers with SwiftUI, sign-in, Demo mode and a showcase of every library"
 demonstrates: [foundation, ui, core, services, ai, base]
 depends_on:
   - name: syzygy-foundation-ios
-    version_constraint: ">=3.5.0"
+    version_constraint: ">=3.5.7"
   - name: syzygy-core-ios
-    version_constraint: ">=3.5.0"
+    version_constraint: ">=3.5.7"
   - name: syzygy-services-ios
-    version_constraint: ">=3.5.0"
+    version_constraint: ">=3.5.7"
   - name: syzygy-ai-ios
-    version_constraint: ">=3.5.0"
+    version_constraint: ">=3.5.7"
   - name: syzygy-ui-ios
-    version_constraint: ">=3.5.0"
+    version_constraint: ">=3.5.7"

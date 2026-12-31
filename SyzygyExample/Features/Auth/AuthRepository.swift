@@ -5,13 +5,13 @@ import SyzygyServices
 /// Signs in and out against the auth endpoints and hands the tokens to `SyzygyAuthProvider`.
 nonisolated final class AuthRepository: Sendable {
 
-    let mode: AuthMode
+    let mode: AppMode
     private let provider: SyzygyAuthProvider
     private let network: any NetworkClientProtocol
     private let crashReporter: any CrashReporter
 
     init(
-        mode: AuthMode,
+        mode: AppMode,
         provider: SyzygyAuthProvider,
         network: any NetworkClientProtocol,
         crashReporter: any CrashReporter
@@ -54,11 +54,13 @@ nonisolated final class AuthRepository: Sendable {
         provider.signOut()
         await provider.waitForPendingWrites()
         guard let token, let url = mode.url(for: "auth/logout") else { return }
+        // Debug builds may use http, which must never carry the token.
+        let isHTTPS = mode.baseURL?.isHTTPS == true
         // Failure is ignored: the local session is already gone.
         _ = try? await network.execute(NetworkRequest(
             url: url,
             method: .post,
-            headers: ["Authorization": "Bearer \(token.accessToken)"],
+            headers: isHTTPS ? ["Authorization": "Bearer \(token.accessToken)"] : [:],
             timeoutSeconds: 10
         ))
     }

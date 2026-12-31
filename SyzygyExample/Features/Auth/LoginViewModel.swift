@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Form state of the login screen. Navigation follows `SessionModel`, not this class.
+/// Form state of the login screen. What shows next follows `SessionModel`, not this class.
 @Observable
 final class LoginViewModel {
 
@@ -10,12 +10,14 @@ final class LoginViewModel {
     private(set) var isLoading = false
     private(set) var error: AuthError?
 
-    let mode: AuthMode
+    let mode: AppMode
     private let repository: AuthRepository
 
     init(repository: AuthRepository) {
         self.repository = repository
         self.mode = repository.mode
+        // Said at once, because no sign-in can work.
+        error = mode == .unconfigured ? .notConfigured : nil
     }
 
     var isFormValid: Bool {
@@ -24,6 +26,12 @@ final class LoginViewModel {
 
     private var trimmedEmail: String {
         email.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func fillInDemoAccount() {
+        email = DemoBackend.email
+        password = DemoBackend.password
+        error = nil
     }
 
     func login() async {

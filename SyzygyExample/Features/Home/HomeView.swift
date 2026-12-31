@@ -1,41 +1,33 @@
 import SwiftUI
+import SyzygyFoundation
 import syzygy_ui_ios
 
 /// The first screen after signing in.
 struct HomeView: View {
     @Environment(\.syzygyTheme) private var theme
-    let session: SessionModel
-    let demos: FeatureDemos
-    @State private var showsSettings = false
-    @State private var showsFeatures = false
+    @Environment(Navigator.self) private var navigator
+    let model: HomeModel
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: theme.spacing.md) {
-                    CardView {
-                        Text("You are signed in.")
-                            .font(theme.typography.headline)
-                            .foregroundStyle(theme.colors.textPrimary)
-                            .frame(maxWidth: .infinity)
-                    }
-                    ListRow(title: "Features", systemImage: "square.grid.2x2") {
-                        showsFeatures = true
-                    }
-                    ListRow(title: "Settings", systemImage: "gearshape") {
-                        showsSettings = true
-                    }
+        ScrollView {
+            VStack(spacing: theme.spacing.md) {
+                Text(model.greeting)
+                    .font(theme.typography.title)
+                    .foregroundStyle(theme.colors.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                if let error = model.profile.error {
+                    InlineAlert(message: error.message, variant: .error)
+                    SecondaryButton("Retry", action: model.load)
                 }
-                .padding(theme.spacing.md)
+                ListRow(title: "Activity", systemImage: "clock") { navigator.open(.activity) }
+                ListRow(title: "Assistant", systemImage: "sparkles") { navigator.open(.assistant) }
+                ListRow(title: "Showcase", systemImage: "square.grid.2x2") { navigator.open(.showcase) }
+                ListRow(title: "Settings", systemImage: "gearshape") { navigator.open(.settings) }
             }
-            .background(theme.colors.background.ignoresSafeArea())
-            .navigationTitle("Home")
-            .navigationDestination(isPresented: $showsSettings) {
-                SettingsView(session: session)
-            }
-            .navigationDestination(isPresented: $showsFeatures) {
-                FeaturesView(demos: demos)
-            }
+            .padding(theme.spacing.md)
         }
+        .navigationTitle("Home")
+        .onAppear(perform: model.start)
     }
 }

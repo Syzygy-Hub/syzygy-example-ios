@@ -1,8 +1,7 @@
-import Observation
 import SwiftUI
 import syzygy_ui_ios
 
-/// The themes offered on the Features screen.
+/// The themes offered on the Theme card.
 nonisolated enum ThemeChoice: String, CaseIterable, Sendable {
     case system = "System"
     case light = "Light"
@@ -37,7 +36,7 @@ nonisolated enum ThemeChoice: String, CaseIterable, Sendable {
         return SyzygyTheme.dark.with(colors: colors)
     }
 
-    /// For the system bars and controls. `nil` follows the device.
+    /// `nil` follows the app's appearance.
     var colorScheme: ColorScheme? {
         switch self {
         case .system, .ocean: nil
@@ -45,10 +44,4 @@ nonisolated enum ThemeChoice: String, CaseIterable, Sendable {
         case .dark: .dark
         }
     }
-}
-
-/// The current choice. It lasts until the app is closed.
-@Observable
-final class ThemeSettings {
-    var choice = ThemeChoice.system
 }

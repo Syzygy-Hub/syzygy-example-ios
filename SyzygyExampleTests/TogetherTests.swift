@@ -6,7 +6,7 @@ import Testing
 @testable import SyzygyExample
 
 @MainActor
-struct FeatureDemoTests {
+struct TogetherTests {
 
     @Test func requestSucceeds() async {
         let demo = NetworkDemo()
@@ -89,14 +89,5 @@ struct FeatureDemoTests {
         #expect(ThemeChoice.ocean.darkTheme != .dark)
         #expect(ThemeChoice.system.lightTheme == .light)
         #expect(ThemeChoice.dark.theme == .dark)
-    }
-
-    /// Delivery is asynchronous, so give it a moment.
-    private func eventually(_ condition: () -> Bool) async -> Bool {
-        for _ in 0..<300 {
-            if condition() { return true }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-        return false
     }
 }
