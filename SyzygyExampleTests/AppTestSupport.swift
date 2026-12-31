@@ -161,6 +161,7 @@ final class TestApp {
     }
 }
 
+@MainActor
 extension AppRuntime {
     var session: SessionModel? { running?.session }
     var isSignedIn: Bool { session?.user != nil }
