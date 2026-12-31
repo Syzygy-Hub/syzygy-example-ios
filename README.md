@@ -92,8 +92,7 @@ The app starts from Base: the same folders, start-up order, crash reporting and 
    git clone https://github.com/Syzygy-Hub/syzygy-example-ios.git
    cd syzygy-example-ios
    ```
-2. This version needs the 3.5.7 libraries, and the project still pins 3.5.0. Until 3.5.7 is published, build through a workspace that adds local clones of the five libraries, as the [Base README](https://github.com/Syzygy-Hub/syzygy-base-ios#before-357-is-published) describes. Name it `SyzygyExampleLocal.xcworkspace`; Git ignores it.
-3. Run the `SyzygyExample` scheme on an iOS Simulator, and choose **Use the demo account**.
+2. Run the `SyzygyExample` scheme on an iOS Simulator, and choose **Use the demo account**.
 
 ## Connect your server
 
@@ -118,7 +117,7 @@ Set `apiBaseURL` in `SyzygyExample/App/AppConfig.swift` (`dev` for Debug builds,
 ## Checks
 
 ```sh
-xcodebuild test -workspace SyzygyExampleLocal.xcworkspace -scheme SyzygyExample \
+xcodebuild test -project SyzygyExample.xcodeproj -scheme SyzygyExample \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 swiftlint --strict
 ```
@@ -127,17 +126,18 @@ The tests open every showcase entry and use its first control. Tests that need t
 
 ## Library compatibility
 
-Version 3.5.7 needs the 3.5.7 libraries; its row is added when it is released. The table format is in the [example apps standard](https://github.com/Syzygy-Hub/.github/blob/main/engineering/standards/example-apps-standard.md#4-compatibility-table).
+The table format is in the [example apps standard](https://github.com/Syzygy-Hub/.github/blob/main/engineering/standards/example-apps-standard.md#4-compatibility-table).
 
 | Example release | Foundation | Core | Services | AI | UI | Status |
 |---|---|---|---|---|---|---|
-| 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | Latest release |
+| 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 | Latest release |
+| 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 | Earlier release |
 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | Earlier release |
 | 1.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 | Earlier release |
 
 ## Versioning and release
 
-This example versions independently of the Syzygy libraries. Releases are tagged with bare strict semver, for example `3.5.0`, with no `v` prefix. The release workflow creates a GitHub Release from the matching CHANGELOG section. Nothing is published to a registry.
+This example versions independently of the Syzygy libraries. Releases are tagged with bare strict semver, for example `3.5.7`, with no `v` prefix. The release workflow creates a GitHub Release from the matching CHANGELOG section. Nothing is published to a registry.
 
 ## Contributing
 
