@@ -107,9 +107,9 @@ private final class HostedScreen {
         if let children = object.accessibilityElements as? [NSObject], !children.isEmpty {
             return children.flatMap(leaves)
         }
-        let count = object.accessibilityElementCount()
-        if count != NSNotFound, count > 0 {
-            return (0..<count).compactMap { object.accessibilityElement(at: $0) as? NSObject }.flatMap(leaves)
+        let total = object.accessibilityElementCount()
+        if total != NSNotFound, total > 0 {
+            return (0..<total).compactMap { object.accessibilityElement(at: $0) as? NSObject }.flatMap(leaves)
         }
         return (object as? UIView)?.subviews.flatMap(leaves) ?? []
     }
